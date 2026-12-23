@@ -1,6 +1,6 @@
 // ふっとびアリーナ：オフラインで遊べるようにするサービスワーカー
 // 一度ネットにつないで開くと、ゲーム本体と3D表示の部品をこの端末に保存する。
-const CACHE = 'futtobi-v17';
+const CACHE = 'futtobi-v24b';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const LIBS = [
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
