@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ふっとびアリーナ</title>
-<meta name="claude:search" content="ふっとびアリーナは、オリジナルの人型キャラクター11人で戦う3Dの対戦アクションゲームです。炎・岩・電気・こおり・光の剣・刀・プロレス・弓・ボクシング・草花など、キャラごとに技がちがいます。攻撃で相手の％を上げて場外へふっとばし、超必殺技やアイテムも使えます。技のスキや相手の％を見て自分で追いかける、スマブラと同じ仕組みのコンボ。お手本つきの「コンボ道場」（キャラごとに8つのお題・コンボ段位・30秒のうでだめし）で練習できます。CPU戦、2人対戦、5連戦の最後に巨大ボスが出るアーケード、れんしゅう、つぎつぎ相手が出てくる「ぞくぞく組手」、部屋コードでのオンライン対戦があり、条件をみたすと挑戦者があらわれ、勝つとかくしキャラ（こおり使いのシズク・剣士のジン）が使えるようになります。コインと経験値・実績・毎日のミッション・カプセルの色ちがい、アピールやジャストガード、連打や投げからつながる空中コンボ、BGMもある、ふっとばし合いのプラットフォーム格闘ゲーム。">
+<meta name="claude:search" content="ふっとびアリーナは、オリジナルの人型キャラクター11人で戦う3Dの対戦アクションゲームです。炎・岩・電気・こおり・光の剣・刀・プロレス・弓・ボクシング・草花など、キャラごとに技がちがいます。攻撃で相手の％を上げて場外へふっとばし、超必殺技やアイテムも使えます。技のスキや相手の％を見て自分で追いかける、スマブラと同じ仕組みのコンボ。条件だけのお題で 自分でコンボを見つける「コンボ道場」（キャラごとに9つのお題・コンボ段位・30秒のうでだめし）もあります。CPU戦、2人対戦、5連戦の最後に巨大ボスが出るアーケード、れんしゅう、つぎつぎ相手が出てくる「ぞくぞく組手」、部屋コードでのオンライン対戦があり、条件をみたすと挑戦者があらわれ、勝つとかくしキャラ（こおり使いのシズク・剣士のジン）が使えるようになります。コインと経験値・実績・毎日のミッション・カプセルの色ちがい、アピールやジャストガード、連打や投げからつながる空中コンボ、BGMもある、ふっとばし合いのプラットフォーム格闘ゲーム。">
 <meta name="theme-color" content="#14161f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -263,6 +263,7 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:p
 #helpBody table{width:100%;border-collapse:collapse}
 #helpBody td{padding:5px 4px;border-top:1px solid #2c3147;vertical-align:top}
 #helpBody td:first-child{white-space:nowrap;font-weight:800;color:#fff;width:9em}
+#app.port #helpBody td{display:block;width:auto}#app.port #helpBody td:first-child{width:auto;padding-bottom:0}#app.port #helpBody td+td{border-top:0;padding-top:1px}
 .foot{display:flex;gap:8px;margin-top:12px}
 .foot button{flex:1}
 @media (max-width:520px){.opt{grid-template-columns:minmax(0,1fr)}.grid{gap:5px;grid-template-columns:repeat(4,minmax(0,1fr))}.card{padding:4px 2px 6px}.card b{font-size:12px;white-space:nowrap;letter-spacing:-.06em}.card small{display:none}}
@@ -299,6 +300,8 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:p
 <div class="opt"><span>キャラの声</span><div class="seg" id="optVcv"></div></div>
 <div class="opt"><span>かんたん復帰</span><div class="seg" id="optAssist"></div></div>
 <div class="opt"><span>上でジャンプ</span><div class="seg" id="optTapj"></div></div>
+<div class="opt"><span>ダッシュ</span><div class="seg" id="optWd"></div></div>
+<div class="opt"><span>はじきスマッシュ</span><div class="seg" id="optSfs"></div></div>
 <div class="opt"><span>ボタンの大きさ</span><div class="seg" id="optBsz"></div></div>
 <div class="opt"><span>ボタンの位置</span><div class="seg" id="optHand"></div></div>
 <button id="layOpenS">ボタン配置をかえる（画面のボタン・コントローラー・キーボード）</button>
@@ -890,6 +893,8 @@ const SFX=(()=>{
     // 地面にたたきつけられた音：ドスン
     thud(k){const s=clamp(k,0,1.3);if(pl('bm',.3+.5*s,1.35-.3*s)){pl('p1',.3+.35*s,.8);return}tone('sine',135-25*s,38,.16+.16*s,.26+.42*s);tone('triangle',240,66,.09,.16+.24*s);noise(.1+.12*s,.5+.8*s,480,.6,'lowpass',130);if(s>.6)noise(.24,.35*s,1100,.5,'bandpass',300,.03)},
     swing(){if(pl('w0',.34))return;noise(.08,.1,2600,1.3,'bandpass',900)},
+    // ためている音：だんだん高くなる
+    chg(k){k=clamp(+k||0,0,1);tone('triangle',380+420*k,520+640*k,.085,.04+.022*k);tone('sine',760+840*k,1040+1280*k,.07,.016)},
     // 技どうしがぶつかった音：キンッ
     clank(s){const v=.6+.4*(s||1);noise(.03,.5*v,5600,1.8,'bandpass');tone('square',1860,1790,.07,.05*v);tone('triangle',2620,2500,.17,.12*v);tone('sine',3930,3860,.24,.06*v,.004);tone('sine',5240,5200,.18,.025*v,.006)},
     foot(){tone('triangle',250,820,.11,.2);noise(.05,.3,700,.7,'lowpass');tone('sine',120,70,.09,.18)},
@@ -1704,6 +1709,7 @@ const COMMON={
     if(m===8){f.g.proj(f,{k:'rocket',x:48,y:-12,vx:7,vy:-.8,grav:0,life:120,r:13,hb:ROCKH});f.vx-=f.facing*4.5;f.g.puffAt(f.x-f.facing*30,f.cy-8,'smoke',1.4);f.g.puffAt(f.x+f.facing*52*f.c.R,f.cy-12,'fire',1.3);SFX.fire();SFX.wind()}
     if(m===22&&f.item&&f.item.k==='gun'&&f.item.uses<=0){const it=f.item;f.item=null;it.holder=null;it.dead=true;f.g.puffAt(f.x+f.facing*30,f.cy,'smoke',1.4);f.g.text(f.x,f.y-f.h-20,'たまぎれ！','#fff')}}},
   taunt:{total:66,hold:[10,44],start(f){f.g.taunt(f)}},
+  tauntU:{total:62,hold:[12,42],start(f){f.g.taunt2(f,'u')}},tauntS:{total:58,hold:[10,40],start(f){f.g.taunt2(f,'s')}},tauntD:{total:70,hold:[14,50],start(f){f.g.taunt2(f,'d')}},
   batSwing:{total:44,hb:[H(14,18,58,-8,38,22,40,72,110,{bat:1})],step(f,m){if(m===13)SFX.swing();if(!f.grounded)f.vy=Math.min(f.vy,2.5);
     if(m===30&&f.item&&f.item.k==='bat'&&f.item.uses<=0){const it=f.item;f.item=null;it.holder=null;it.dead=true;f.g.puffAt(f.x+f.facing*30,f.cy,'smoke',1.4);f.g.text(f.x,f.y-f.h-20,'バットがこわれた！','#fff')}}},
 };
@@ -1852,7 +1858,7 @@ class Inp{
   constructor(){this.aD=this.sD=this.gD=this.late=this.cP='';this.gDt=0;this.hl=false;this.x=0;this.y=0;this.jH=this.aH=this.sH=this.gH=this.uH=this.tH=this.rH=false;this.buf={j:0,a:0,s:0,g:0,u:0,t:0,r:0};this.pend=0;this.upP=this.downP=this.sideP=this.gP=false;this.flk=99;this.dm=0;this.aAge=99;this.nP=0;this.an=false;this.fw=false}
   feed(r){
     const px=this.x,py=this.y,pj=this.jH,pa=this.aH,ps=this.sH,pg=this.gH,pu=this.uH,pt=this.tH,pr=this.rH;
-    this.x=r.x;this.y=r.y;this.jH=!!r.jump;this.aH=!!r.atk;this.sH=!!r.sp;this.gH=!!r.gd;this.uH=!!r.ult;this.tH=!!r.taunt;this.rH=!!r.grab;this.ai=!!r.ai;this.assist=!!r.assist;this.ac=!!r.ac;this.an=r.an===undefined?!!r.ac:!!r.an;this.fw=!!r.fw;this.hu=!!r.hu;
+    this.x=r.x;this.y=r.y;this.jH=!!r.jump;this.aH=!!r.atk;this.sH=!!r.sp;this.gH=!!r.gd;this.uH=!!r.ult;this.tH=!!r.taunt;this.rH=!!r.grab;this.ai=!!r.ai;this.assist=!!r.assist;this.ac=!!r.ac;this.an=r.an===undefined?!!r.ac:!!r.an;this.fw=!!r.fw;this.hu=!!r.hu;this.wd=!!r.wd;this.dH=r.wd?(r.dsh|0):(Math.abs(r.x)>.6?(r.x>0?1:-1):0);
     if(this.uH&&!pu)this.buf.u=7;
     if(this.tH&&!pt)this.buf.t=7;
     // 当たって止まっている間（ヒットストップ）は、先行入力を消さずにとっておく（コンボがつながりやすい）
@@ -1863,8 +1869,9 @@ class Inp{
     this.downP=r.y>.6&&py<=.6;this.upP=r.y<-.6&&py>=-.6;this.sideP=Math.abs(r.x)>.6&&Math.abs(px)<=.6;
     // はじき入力：スティックを素早くたおした直後（8コマ以内）の攻撃はスマッシュ攻撃になる
     const pm=Math.hypot(px,py),mg=Math.hypot(r.x,r.y);this.dm=r.ai?0:mg-pm;
+    {const MH=this.mh||(this.mh=[0,0,0,0,0]);let fl=false;if(mg>.7&&pm<=.7){let mn=pm;for(const v of MH)if(v<mn)mn=v;fl=mn<=.32}MH.push(pm);MH.shift();this.sfl=fl&&!r.ai;this.sfk=fl?0:Math.min(99,(this.sfk===undefined?99:this.sfk)+1);if(this.smL>0)this.smL--}
     if(r.ai)this.flk=r.sm?0:99;
-    else if(r.tilt&&(aP||this.aH))this.flk=99;
+    else if(r.tilt&&(aP||this.aH)){if(aP&&r.sfs&&this.sfk<=8)this.smL=10;this.flk=this.smL>0?0:99}
     else{this.flk=Math.min(99,this.flk+1);if(this.downP||this.upP||this.sideP)this.flk=0}
     this.aAge=aP?0:Math.min(99,this.aAge+1);
     if(!r.ai){if(aP)this.aM=[r.x,r.y,mg];else if(this.aAge<4&&this.aM&&mg>this.aM[2]){this.aM[0]=r.x;this.aM[1]=r.y;this.aM[2]=mg}if(sP)this.sM=[r.x,r.y,mg];else if((this.sAge|0)<3&&this.sM&&mg>this.sM[2]){this.sM[0]=r.x;this.sM[1]=r.y;this.sM[2]=mg}}
@@ -1873,6 +1880,7 @@ class Inp{
     // 先行入力は9コマ（コンボの次の技を早めに押しても出る）
     this.nP=(aP?1:0)|(sP?2:0)|(jP?4:0);this.gapP=this.nPa|0;if(this.nP)this.nPa=0;else this.nPa=Math.min(99,(this.nPa|0)+1);
     if(aP){this.buf.a=9;this.pend=0;this.aD=cd}else if(cN&&this.aH&&this.aAge<10){if(this.buf.a>0)this.aD=cd;else this.late=cd}
+    if(this.sfl&&!aP&&this.aH&&this.aAge<=6&&r.tilt&&r.sfs&&!this.late&&!this.aD){const d=Math.abs(r.y)>Math.abs(r.x)*.9?(r.y<0?'up':'down'):(r.x<0?'left':'right');if(this.buf.a>0)this.aD=d;else this.late=d}
     if(sP){this.buf.s=9;this.pend=0;this.sD=cd}else if(cN&&this.sH&&this.sAge<12){if(this.buf.s>0)this.sD=cd;else this.lateS=cd}
     if(this.gP)this.buf.g=5;
     if(cN&&this.gH){this.gD=cd;this.gDt=6}
@@ -1909,7 +1917,7 @@ class Fighter{
     if(this.dshake>0)this.dshake--;
     if(this.lit>0&&--this.litT<=0){this.lit--;this.litT=80}
     if(this.bt)this.beatTick(i);if(this.jfl>0)this.jfl--;if(this.lcT>0)this.lcT--;if(this.slT>0)this.slT--;
-    if(this.hitlag>0){this.hitlag--;if(this.hitlag===0&&this.pend)this.launch(i);
+    if(this.hitlag>0){this.hitlag--;if(this.pend&&!this.pend.link&&i.hu&&(i.sideP||((i.upP||i.downP)&&!this.grounded))&&(this.sdN|0)<3&&this.state!=='held'){this.sdN=(this.sdN|0)+1;if(i.sideP)this.moveX(sign(i.x)*6);else if(i.upP)this.moveY(-6);else if(!this.nearLand(14))this.moveY(6);this.g.ring(this.x,this.cy,13,'#7fe8ff')}if(this.hitlag===0&&this.pend)this.launch(i);
       if(this.hitlag===0&&this.hop){if(!this.grounded&&this.state==='attack'){this.vy=Math.min(this.vy,-this.hop);this.vx=approach(this.vx,this.hopX,3.5);this.ff=false}this.hop=0}
       return}
     if(this.mag){if(this.state==='attack'&&this.mag.n-->0)this.moveX(this.mag.v);else this.mag=null}
@@ -1918,7 +1926,7 @@ class Fighter{
     if(this.ledgeCD>0)this.ledgeCD--;if(this.coy>0)this.coy--;
     if(this.dropT>0)this.dropT--;
     if(this.stunCD>0)this.stunCD--;
-    if(this.djT>0)this.djT--;if(this.wjT>0)this.wjT--;if(this.ftT>0)this.ftT--;if(this.dgT>0&&--this.dgT===0)this.dgN=0;
+    if(this.djT>0)this.djT--;if(this.bjT>0)this.bjT--;if(this.wjT>0)this.wjT--;if(this.ftT>0)this.ftT--;if(this.dgT>0&&--this.dgT===0)this.dgN=0;
     if(this.hpO>0&&(++this.hpO>46||(this.hpO>12&&this.grounded)))return this.die();
     if(this.damage>=100&&this.anim%(this.damage>=150?15:26)===0&&!this.g.demo&&this.g.rule!=='hp')this.g.puffAt(this.x+rand(-9,9),this.y-this.h-4,'smoke',.75);
     if(this.jcut>0){if(this.grounded||this.hitstun>0)this.jcut=0;else if(!i.jH){this.vy=Math.max(this.vy,this.c.sh+this.c.grav*(4-this.jcut));this.jcut=0}else this.jcut--}
@@ -2102,15 +2110,22 @@ class Fighter{
     if(i.buf.s){i.buf.s=0;return this.special(i)}
     if(i.buf.r||(i.buf.a&&i.gH)){i.buf.r=i.buf.a=0;return this.startMove(this.state==='run'&&Math.abs(this.vx)>this.c.run*.6?'dgrab':'grab')}
     if(i.buf.a&&(i.aD||!(i.aAge<2&&i.dm>.1))){i.buf.a=0;if(!i.aD&&this.cbT&&this.cbT.damage<90&&this.cmbT())i.flk=99;return this.groundAttack(i)}
-    if(i.buf.t){i.buf.t=0;return this.startMove('taunt')}
+    if(i.hu&&i.aH&&i.aAge>16&&!i.aD&&!i.gH&&this.state==='idle'&&!(this.hamT>0)&&!this.item&&dirOf(i)==='neutral')return this.startMove('jab1');
+    if(i.buf.t){i.buf.t=0;const td=dirOf(i);if(td==='side')this.facing=sign(i.x);return this.startMove(td==='up'?'tauntU':td==='side'?'tauntS':td==='down'?'tauntD':'taunt')}
     if(i.buf.j){i.buf.j=0;return this.setState('jsq')}
     if(i.gH&&this.shield>5)return this.setState('shield');
     if(i.downP&&this.plat&&this.plat.soft){this.dropT=14;this.leaveGround();this.y+=2;return this.setState('air')}
     const ax=Math.abs(i.x);
     if(this.dashT>0)this.dashT--;
     if(ax>.25){
-      const d=sign(i.x),run=this.state==='run';
-      if(!run&&ax>.6&&this.vx*d>=-c.run*.45){
+      const d=sign(i.x),run=this.state==='run'&&!this.wk;
+      if(i.wd&&i.dH!==d&&!(run&&ax>.6)){
+        // 歩き：たおした分だけの速さで歩く（いちばん速くても 走りの6割弱）。走っていて スティックをゆるめた時も、ここで歩きにもどる
+        const sk=this.vx*d<-c.run*.45;if(!sk)this.facing=d;
+        const tg=d*c.run*.58*clamp((ax-.2)/.6,.3,1);
+        this.vx=approach(this.vx,tg,Math.abs(this.vx)>Math.abs(tg)||sk?c.trac:c.accel*.7);
+        this.dashT=0;if(this.state!=='run'){this.state='run';this.st=0}this.wk=true;
+      }else if((this.wk=false)||(!run&&ax>.6&&this.vx*d>=-c.run*.45)){
         // 走り出し：スティックを大きくたおすと、すぐトップスピードで飛び出す
         this.facing=d;this.vx=d*Math.max(Math.abs(this.vx)*(this.vx*d>0?1:0),c.run*1.05);this.dashT=10;this.state='run';this.st=0;
         this.g.dust(this.x-d*12,this.y,.85);
@@ -2127,7 +2142,7 @@ class Fighter{
       }
       if(this.anim%9===0&&Math.abs(this.vx)>c.run*.7)this.g.dust(this.x-d*10,this.y,.5);
     }else{
-      this.dashT=0;
+      this.dashT=0;this.wk=false;
       const fast=Math.abs(this.vx)>c.run*.55;
       this.vx=approach(this.vx,0,c.trac);
       // 走っていて手をはなしたら、ブレーキで少しすべる（砂ぼこり）
@@ -2141,21 +2156,28 @@ class Fighter{
     for(const o of this.g.fighters){if(o===this||o.state==='out'||o.state==='dead'||o.state==='respawn')continue;const dx=o.x-this.x;if(Math.abs(o.y-this.y)<120&&Math.abs(dx)<bd){bd=Math.abs(dx);best=o}}
     if(best&&Math.abs(best.x-this.x)>4)this.facing=sign(best.x-this.x);
   }
+  // 横強・横スマッシュ：ななめ上／ななめ下に たおしながら出すと、当たる高さと ふっとぶ角度が少し変わる
+  angSet(i){
+    const m=this.move,a=!i.hu||!m||!m.hb?0:i.y<-.3?1:i.y>.3?-1:0;if(!a)return;
+    const k=a>0?'vU':'vD';this.move=m[k]||(m[k]=Object.assign({},m,{hb:m.hb.map(h=>Object.assign({},h,{y:h.y-a*13,a:h.a+a*8})),vU:null,vD:null}));this.ang=a;
+  }
   groundAttack(i){
     // こうげきボタンをはじいた向きへ、スマッシュ攻撃（押したままでため）
     const q=i.aD;i.aD='';
-    if(q){if(q==='up')return this.startMove('usmash');if(q==='down')return this.startMove('dsmash');this.facing=q==='left'?-1:1;return this.startMove('fsmash')}
+    if(q){if(q==='up')return this.startMove('usmash');if(q==='down')return this.startMove('dsmash');this.facing=q==='left'?-1:1;this.startMove('fsmash');return this.angSet(i)}
     i.rec('a');const d=dirOf(i),sm=i.flk<=8;
     if(d!=='side'&&i.assist&&this.state!=='run')this.faceNear(170);
     if(d==='up')return this.startMove(sm?'usmash':'utilt');
     if(d==='down')return this.startMove(sm?'dsmash':'dtilt');
-    if(this.state==='run'&&this.st>6&&Math.abs(this.vx)>this.c.run*.8)return this.startMove('dash');
-    if(d==='side'){this.facing=sign(i.x);return this.startMove(sm?'fsmash':'ftilt')}
+    if(!(sm&&i.hu)&&this.state==='run'&&this.st>6&&Math.abs(this.vx)>this.c.run*.8)return this.startMove('dash');
+    if(d==='side'){this.facing=sign(i.x);this.startMove(sm?'fsmash':'ftilt');return this.angSet(i)}
     this.startMove('jab1');
   }
   special(i){
     const q=i.sD;i.sD='';if(!q)i.rec('s');const d=q?(q==='left'||q==='right'?'side':q):dirOf(i);let id=d==='up'?'uspec':d==='down'?'dspec':d==='side'?'sspec':'nspec';
     if(q&&d==='side')this.facing=q==='left'?-1:1;else if(d==='side')this.facing=sign(i.x);else if(d==='neutral'&&i.assist)this.faceNear(this.grounded?650:300);
+    // ふりむき必殺技：上・下・その場の必殺技は、後ろへ たおしながら出すと 後ろ向きになる
+    if(i.hu&&!q&&d!=='side'&&i.x*this.facing<-.3)this.facing=-this.facing;
     if(!this.grounded&&this.mv[id+'Air'])id+='Air';
     const m=this.mv[id];
     if(m.airOnce&&!this.grounded){if(this.usedSide)return this.toIdle();this.usedSide=true}
@@ -2171,7 +2193,7 @@ class Fighter{
   startMove(id){
     const m=this.mv[id];if(!m)return;
     this.state='attack';this.st=0;this.move=m;this.moveId=id;this.mf=0;this.hitIds.clear();this.hitMf.clear();this.autoRec=0;this.landed=false;this.ms=(this.ms|0)+1;if(this.jb&&id!=='chase'){this.jms=this.ms;this.jb=0}
-    this.charge=0;this.charging=!!m.charge;this.cfrac=0;this.cmult=1;this.airVer=!this.grounded;
+    this.charge=0;this.charging=!!m.charge;this.cfrac=0;this.cmult=1;this.airVer=!this.grounded;this.brv=0;this.ang=0;
     if(m.start)m.start(this);if(!m.hb||!m.hb.length||m.hb[0].f[1]>=9000)VOC.atk(this,id);
   }
   moveAct(i){
@@ -2182,13 +2204,15 @@ class Fighter{
     if(this.charging&&this.mf===m.charge.at){
       const held=m.charge.btn==='sp'?i.sH:i.aH;
       if(held&&this.charge<m.charge.max){
-        this.charge++;this.cfrac=this.charge/m.charge.max;this.cmult=1+m.charge.m*this.cfrac;
+        this.charge++;this.cfrac=this.charge/m.charge.max;this.cmult=1+m.charge.m*this.cfrac;if(this.charge%8===1)SFX.chg(this.cfrac);
         if(!this.grounded)this.vy=Math.min(this.vy,2);
         this.movePhys(i,m);return;
       }
       this.charging=false;
     }
     this.mf++;
+    // 出してすぐ（4コマ以内）に 後ろへ はじいても ふりむく。空中なら、流れていた向きも反対になる
+    if(i.hu&&this.mf<=4&&!this.brv&&!m.thr&&/^[nud]spec/.test(this.moveId)&&i.x*this.facing<-.6&&i.sideP&&(!m.hb||!m.hb.length||this.mf<m.hb[0].f[0])){this.brv=1;this.facing=-this.facing;if(!this.grounded)this.vx=-this.vx}
     if(m.hb&&m.hb[0].f[0]===this.mf&&m.hb[0].f[1]<9000){if(m.sw||m.id==='batSwing'){SFX.slash();this.g.slashFx(this,m.hb[0],m.swc)}else SFX.swing();VOC.atk(this)}
     if(m.step)m.step(this,this.mf,this.autoRec&&Math.abs(i.x)<.25?this.recIn():i);
     if(this.state!=='attack'||this.move!==m)return;
@@ -2199,6 +2223,7 @@ class Fighter{
     if(i.lateS&&this.moveId==='nspec'&&this.mf<=7){i.sD=i.lateS;i.lateS='';return this.special(i)}
     // れんだコンボ：弱の2段目からは、3段目でふっとばさずに打ち上げ技へつなぐ
     if(m.next&&i.buf.a&&!i.aD&&this.mf>=m.next.from-1)i.rec('a');
+    if(m.next&&!i.buf.a&&i.hu&&i.aH&&i.aAge>12&&!i.aD&&this.mf>=m.next.from&&this.mf<=m.next.to&&dirOf(i)==='neutral')return this.startMove(m.next.id);
     if(m.next&&i.buf.a&&!i.aD&&this.mf>=m.next.from&&this.mf<=m.next.to&&(dirOf(i)==='neutral'||(i.ac&&this.landed&&dirOf(i)==='side'&&sign(i.x)===this.facing))){i.buf.a=0;return this.startMove(m.next.id)}
     if(m.nextS&&(i.buf.s||(i.buf.a&&this.landed))&&this.mf>=m.nextS.from&&this.mf<=m.nextS.to&&(!m.nextS.hit||this.landed||this.grounded)){i.buf.s=i.buf.a=0;const d=sign(i.x),t=this.landed?this.cmbT():null;if(t)this.facing=sign(t.x-this.x)||this.facing;else if(Math.abs(i.x)>.5&&!this.landed)this.facing=d;return this.startMove(m.nextS.id)}
     // 着地キャンセル：空中攻撃の着地の直前に ガードを押すと、着地のスキが半分になる
@@ -2208,7 +2233,7 @@ class Fighter{
   }
   movePhys(i,m){
     if(this.lock)return;
-    if(!this.grounded&&m.aerial&&i.downP&&this.vy>-2&&!this.ff){this.ff=true;this.ffT=10;this.vy=Math.max(this.vy,this.c.ff*.75);this.g.ring(this.x,this.cy,16,'rgba(255,255,255,.9)')}
+    if(!this.grounded&&m.aerial&&i.downP&&this.vy>-2&&!this.ff){this.ff=true;this.ffT=10;this.ffF=this.g.frame;this.vy=Math.max(this.vy,this.c.ff*.75);this.g.ring(this.x,this.cy,16,'rgba(255,255,255,.9)')}
     if(this.grounded)this.vx=approach(this.vx,0,m.slide?(m.fric||.3):this.c.trac);
     else this.drift(i,1);
   }
@@ -2238,9 +2263,9 @@ class Fighter{
     }
     if(i.buf.g&&!this.usedDodge){i.buf.g=0;return this.airdodge(i)}
     this.drift(i,1);
-    if(i.downP&&this.vy>-2&&!this.ff){this.ff=true;this.ffT=10;this.vy=Math.max(this.vy,this.c.ff*.75);this.g.ring(this.x,this.cy,16,'rgba(255,255,255,.9)')}
+    if(i.downP&&this.vy>-2&&!this.ff){this.ff=true;this.ffT=10;this.ffF=this.g.frame;this.vy=Math.max(this.vy,this.c.ff*.75);this.g.ring(this.x,this.cy,16,'rgba(255,255,255,.9)')}
   }
-  airJump(i){this.ajN=(this.ajN|0)+1;
+  airJump(i){this.ajN=(this.ajN|0)+1;this.djB=i.x*this.facing<-.3?1:0;this.bjT=0;
     const c=this.c;i.buf.j=0;this.airN=0;this.airJumps--;this.vy=c.dj;this.ff=false;this.vx=Math.abs(i.x)>.2?i.x*c.air:this.vx*.5;this.djT=14;
     if(this.state!=='air')this.setState('air');
     SFX.jump();this.g.ring(this.x,this.y,22,'rgba(255,255,255,.8)');
@@ -2256,7 +2281,7 @@ class Fighter{
     if(!i.jH&&!this.autoA)this.shortHop=true;
     if(this.st>=3){
       this.hcJump=false;this.leaveGround();this.vy=this.shortHop?this.c.sh:this.c.fh;this.setState('air');this.jcut=i.hu&&!this.shortHop&&!this.autoA?4:0;
-      this.vx=this.autoA?this.autoA.vx:clamp(this.vx*.95+i.x*1.3,-this.c.run*1.05,this.c.run*1.05);
+      this.vx=this.autoA?this.autoA.vx:clamp(this.vx*.95+i.x*1.3,-this.c.run*1.05,this.c.run*1.05);this.bjT=!this.shortHop&&i.x*this.facing<-.4&&this.c.weight<112?20:0;
       SFX.jump();this.g.dust(this.x,this.y,.9);
     }
   }
@@ -2305,7 +2330,7 @@ class Fighter{
   launch(i){
     const k=this.pend;this.pend=null;let a=k.ang;
     if(k.link){const L=k.link;this.kbD=KB_DECAY;this.kbx=L.vx||0;this.kby=L.vy||0;this.vx=0;this.vy=0;if(this.grounded&&this.kby<-.5){this.leaveGround();this.y-=1}return}
-    if(k.kb>=30){const ix=i.x,iy=-i.y,mag=Math.hypot(ix,iy);if(mag>.3){const cr=Math.cos(a)*iy-Math.sin(a)*ix;a+=clamp(cr/mag,-1,1)*.24}}
+    if(k.kb>=30){const ix=i.x,iy=-i.y,mag=Math.hypot(ix,iy);if(mag>.3){const cr=Math.cos(a)*iy-Math.sin(a)*ix,da=clamp(cr/mag,-1,1)*.24;a+=da;if(Math.abs(da)>.07){this.diF=this.g.frame;this.g.ring(this.x,this.cy,22,'#7fe8ff');if(this.g.trn||this.g.dj)this.g.text(this.x,this.y-this.h-14,'ずらし','#7fe8ff')}}}
     const kq=kbQ(k.kb),sp=k.kb*LAUNCH_K*kq;this.kbD=KB_DECAY*kq*kq;this.kbx=Math.cos(a)*sp;this.kby=-Math.sin(a)*sp;this.vx=0;this.vy=0;
     if(this.grounded&&(this.kby<-.5||sp>9)){this.leaveGround();this.y-=1}
   }
@@ -2852,7 +2877,7 @@ const G={
     {const mk=isP?'p:'+(src.k||''):(a.moveId||'');if(!chain||!t.cmbM)t.cmbM={};if(t.cmbNew)t.cmbM[mk]=(t.cmbM[mk]|0)+1;
      const rep=t.cmbM[mk]|0,S=t.cmbS;let k=(t.boss?.62:1)*REPH[Math.min(REPH.length-1,rep)];
      if(k<1)t.hitstun=Math.max(8,Math.floor(t.hitstun*k));t.hs0=t.hitstun;if(!isP&&a.state==='attack'&&a.move){a.hsGiven=t.hitstun;a.hsAt=this.frame;a.hsRem=a.move.total-a.mf;a.hsAir=!a.grounded;a.hsLl=a.move.ll|0}}
-    t.tumble=kb>=TUMBLE;t.pend={kb,ang};VOC.hurt(t,kb);
+    t.tumble=kb>=TUMBLE;t.pend={kb,ang};t.sdN=0;if(!isP){if(!chain)t.cmbFF=0;else if((a.ffF|0)>(t.cmbHF|0))t.cmbFF=1;t.cmbHF=this.frame}VOC.hurt(t,kb);
     if(t.cmbS>=cmbMax(a,t)&&t.cmbNew!==2){t.cmbNew=2;t.hitstun=Math.min(t.hitstun,14);t.inv=Math.max(t.inv,t.hitlag+hl+34);t.pend.kb=Math.max(kb,62);t.pend.ang=away>0?1.05:Math.PI-1.05}
     else if(h.link&&!isP){t.pend.link=a;t.x+=(x-t.x)*.4;if(!t.grounded)t.y+=(y+t.h/2-t.y)*.4}
     t.hitlag=hl+(met?4:0);if(!isP)a.hitlag=hl+(met?4:0);
@@ -3005,6 +3030,8 @@ const G={
     const hx=h.x*R*f.facing,hy=h.y*R;this.slash(f.x,f.cy,Math.hypot(hx,hy)+h.r*R*.35,Math.atan2(hy,hx),0,col,th);
   },
   taunt(f){const L=TAUNT_LINES[f.cid]||['よゆう！'];this.text(f.x,f.y-f.h-28,pick(L),'#ffffff');SFX.taunt();TRK.taunt(f)},
+  // 上＝ガッツポーズ、横＝手まねき、下＝おじぎ
+  taunt2(f,k){SFX.taunt();TRK.taunt(f);if(k==='u'){this.puffAt(f.x-16,f.y-f.h-8,'star',.8);this.puffAt(f.x+16,f.y-f.h-14,'star',.8)}else this.text(f.x,f.y-f.h-28,pick(k==='s'?['こっちこっち！','かかってきな！','まってるよ！']:['よろしく！','おみごと！','いいしょうぶ！']),'#ffffff')},
   twinkle(x,q){this.addFx({k:'twk',x,y:0,life:q?54:110,q:q|0});if(q)SFX.star();else SFX.twk()},
   trail(f){this.addFx({k:'puff',x:f.x,y:f.cy,vx:0,vy:0,dr:1,life:28,r:f.w*.42,col:'rgba(255,255,255,.8)'})},
   shards(f){
@@ -5943,6 +5970,9 @@ const R3MAKE=()=>{
   // n=手前 f=奥。a/l=うで・足の前ふり、o/lo=横、e/k=ひじ・ひざ、w=手首の曲げ、r=手首のひねり、t=足首（+でつま先が下）
   const IDLE={hy:0,lean:.12,twist:.25,side:0,hx:-.05,na:.95,no:.2,ne:1.7,fa:.55,fo:.25,fe:1.9,nl:.32,nlo:.1,nk:.4,fl:-.22,flo:.1,fk:.3,spin:0,flip:0,lie:0,nw:0,fw:0,nr:0,fr:0,nt:0,ft:0,py:0,bl:.45,mx:0,pit:0,rl:0,up:0};
   const PK=Object.keys(IDLE);
+  // ばねの かたさ（1＝きほん）と、ゆれの おさまりやすさの足し引き。ここにない所（体の高さ・ねころび・回転など）は 今までどおり
+  const SPG={lean:[1,.04],twist:[1,0],side:[.9,0],py:[1,0],hx:[.8,0],na:[.92,-.03],fa:[.92,-.03],no:[.95,0],fo:[.95,0],ne:[.84,-.06],fe:[.84,-.06],nw:[.76,-.08],fw:[.76,-.08],nr:[.85,0],fr:[.85,0],
+    nl:[1,.06],fl:[1,.06],nlo:[1,.06],flo:[1,.06],nk:[1,.06],fk:[1,.06],nt:[1,.12],ft:[1,.12],bl:[.9,-.04]};
   // キャラごとの立ち方と、手の形（手前・奥）
   const STANCE={
     homura:{nh:'fist',fh:'fist',P:{lean:.22,twist:.42,na:1.02,no:.1,ne:1.95,fa:.72,fo:.2,fe:2.05,nr:.5,fr:.5,nl:.62,nlo:.12,nk:.86,fl:-.46,flo:.16,fk:.6,ft:.34,hx:-.08}},kagari:{nh:'fist',fh:'fist',P:{lean:.22,twist:.42,na:1.02,no:.1,ne:1.95,fa:.72,fo:.2,fe:2.05,nr:.5,fr:.5,nl:.62,nlo:.12,nk:.86,fl:-.46,flo:.16,fk:.6,ft:.34,hx:-.08}},
@@ -5979,6 +6009,9 @@ const R3MAKE=()=>{
   // 急降下：腕を上げて、足をそろえてまっすぐ落ちる
   const DIVE={lean:-.12,nl:.12,nk:.2,fl:-.12,fk:.15,na:2.5,no:.35,ne:.35,fa:2.3,fo:.35,fe:.35,hx:.25,nt:.9,ft:.95};
   const ARCH={
+    tnU:{wind:{lean:.4,twist:0,py:0,na:-.35,no:.25,ne:1.5,fa:-.35,fo:.25,fe:1.5,nl:.5,nlo:.1,nk:1.25,fl:-.1,flo:.1,fk:1.15,hx:.25},hit:{lean:-.14,twist:0,py:0,na:2.85,no:.36,ne:.3,fa:2.7,fo:.4,fe:.4,nl:.12,nlo:.16,nk:.08,fl:-.12,flo:.16,fk:.08,hx:-.34,nt:.1,ft:.1},wave:'ne'},
+    tnS:{wind:{lean:.1,twist:.3,na:.6,no:.1,ne:1.6,fa:.2,fo:.5,fe:1.4},hit:{lean:.05,twist:.36,py:0,na:1.5,no:.04,ne:.4,nw:.25,nr:1.3,fa:.3,fo:.66,fe:1.75,nl:.32,nlo:.08,nk:.2,fl:-.32,flo:.1,fk:.14,hx:-.06},wave:'nw'},
+    tnD:{wind:{lean:-.06,twist:0,py:0,na:.1,no:.1,ne:.2,fa:.1,fo:.1,fe:.2,nl:.05,nk:.05,fl:-.05,fk:.05,hx:-.05},hit:{lean:.95,twist:0,py:0,na:.4,no:.12,ne:.15,fa:.4,fo:.12,fe:.15,nl:.06,nlo:.06,nk:.08,fl:-.06,flo:.06,fk:.08,hx:.3}},
     jab:{wind:{twist:-.1,na:.7,ne:2.1},hit:{twist:.55,lean:.25,na:1.55,no:.12,ne:.1,fa:.5,fe:1.9,nl:.45,nk:.35,fl:-.35,fk:.3}},
     jab2:{wind:{twist:.5},hit:{twist:-.35,lean:.25,fa:1.55,fo:.1,fe:.1,na:.8,ne:1.9}},
     kick:{wind:{nl:.9,nk:1.8,lean:-.1},hit:{lean:-.3,nl:1.55,nk:.08,fl:-.15,fk:.35,na:.1,no:.7,fa:.3,fo:.6,twist:.3}},
@@ -6096,7 +6129,7 @@ const R3MAKE=()=>{
   };
   for(const c in PZ)ARCH['pz_'+c]={wind:{},hit:Object.assign({},W0,PZ[c].P),h:PZ[c].h,f:PZ[c].f};
   // 技ごとの手の形：[手前, 奥, ためのときの手前（なければ同じ）]
-  const HA={palm:['palm','palm','claw'],cast:['spread','open','claw'],nair:['spread','spread'],uair:['open','open'],whirl:['chop','chop'],tele:['spread','spread','fist'],burst:['spread','spread','fist'],plunge:['spread','spread'],counter:['chop','chop'],net:['spread','spread','claw'],bolt:['one','spread','fist'],
+  const HA={tnU:['fist','fist'],tnS:['open','fist'],tnD:['flat','flat'],palm:['palm','palm','claw'],cast:['spread','open','claw'],nair:['spread','spread'],uair:['open','open'],whirl:['chop','chop'],tele:['spread','spread','fist'],burst:['spread','spread','fist'],plunge:['spread','spread'],counter:['chop','chop'],net:['spread','spread','claw'],bolt:['one','spread','fist'],
     dsmash:['flat','flat'],sweep:['flat','flat'],axe:['open','open'],drill:['chop','chop'],flipk:['open','open'],body:['spread','spread'],moon:['open','open'],bow:['grip','open','grip','pull'],bowup:['grip','open','grip','pull'],bowdn:['grip','open','grip','pull'],bowbk:['grip','open','grip','pull'],whip:['point','relax','fist'],whipup:['point','relax','fist'],heal:['open','open'],gswing:['claw','claw','grip','grip'],
     tn_homura:['thumb','fist'],tn_kagari:['thumb','fist'],tn_tsubame:['peace','chop'],tn_hayate:['peace','chop'],tn_volt:['spread','fist'],tn_inazuma:['spread','fist'],tn_shizuku:['open','relax'],tn_dongara:['one','fist'],tn_yataro:['grip','thumb'],tn_genko:['fist','fist'],tn_mebuki:['peace','peace'],tn_tsubomi:['peace','peace'],tn_jin:['grip','hook'],
     win_homura:['thumb','fist'],win_kagari:['thumb','fist'],win_gantetsu:['fist','fist'],win_tesshin:['fist','fist'],win_tsubame:['peace','fist'],win_hayate:['peace','fist'],win_volt:['spread','spread'],win_inazuma:['spread','spread'],win_shizuku:['open','ok'],win_jin:['grip','hook'],win_tsurugi:['grip','fist'],win_yaiba:['grip','fist'],tn_tsurugi:['grip','fist'],tn_yaiba:['grip','fist'],sl1:['grip','open'],sl2:['grip','open'],sl3:['grip','open'],slup:['grip','open'],sllow:['grip','open'],slth:['grip','open'],slch:['grip','grip'],slrise:['grip','grip'],slspin:['grip','open'],slspin2:['grip','open'],slfa:['grip','open'],slba:['grip','open'],slua:['grip','open'],sldn:['grip','grip'],sldive:['grip','grip'],slland:['grip','grip'],slris:['grip','open'],slwave:['grip','open'],sliai:['grip','open'],slult:['grip','grip'],win_dongara:['one','one'],win_yataro:['grip','thumb'],win_genko:['fist','fist'],win_mebuki:['peace','peace'],win_tsubomi:['peace','peace']};
@@ -6223,7 +6256,7 @@ const R3MAKE=()=>{
   for(const[k,w,h,t]of[['sl1',-.03,.09,.11],['sl2',0,.1,.12],['sl3',-.06,.15,.18],['slup',0,.05,.06],['sllow',0,.06,.07],['slth',-.12,.26,.27],['slch',-.1,.2,.24],['slrise',0,.05,.07],['slwave',-.05,.12,.14],['sliai',-.05,.2,.22],['slult',-.04,.16,.18]]){const A=ARCH[k];A.wind.mx=w;A.hit.mx=h;if(A.thru)A.thru.mx=t}
   Object.assign(ARCH.slfa.wind,{pit:-.2});Object.assign(ARCH.slfa.hit,{pit:.18});Object.assign(ARCH.slfa.thru,{pit:.35});Object.assign(ARCH.slua.hit,{pit:-.2});Object.assign(ARCH.slua.thru,{pit:-.35});Object.assign(ARCH.slba.hit,{pit:.2});
   Object.assign(HA,{palm1:['palm','fist','claw','fist'],palm1b:['fist','palm','fist','claw'],palm:['palm','palm','claw','claw'],chop1:['chop','chop'],chop2:['chop','chop'],cast:['palm','open','claw','open'],burst:['spread','spread','fist','fist'],counter:['chop','chop'],net:['spread','spread','claw','claw'],lift:['palm','palm','claw','claw'],lunge:['spread','spread','claw','claw'],palma:['palm','palm','claw','claw'],press:['spread','spread'],edrop:['fist','open'],tossf:['spread','spread','grip','grip'],tossb:['spread','spread','grip','grip'],flipk:['open','open'],uairk:['open','open'],dairk:['open','open'],nairs:['chop','chop'],capo:['flat','flat'],drillk:['chop','chop'],split:['open','open'],high:['fist','open'],stomp:['fist','fist'],body:['spread','spread'],whip1:['open','relax','claw'],whip2:['open','relax','claw'],whipb:['open','relax','claw'],whipu:['open','relax','claw'],whipl:['open','relax','claw'],whipk:['open','relax','claw'],lariat:['fist','fist']});
-  const AM={jab1:'jab',jab2:'jab2',jab3:'kick',ftilt:'kick',utilt:'usmash',dtilt:'dsmash',grab:'jab',dgrab:'jab',fthrow:'jab2',bthrow:'bair',uthrow:'usmash',dthrow:'dsmash',dash:'dashk',fsmash:'fsmash',usmash:'usmash',dsmash:'dsmash',nair:'nair',fair:'fair',bair:'bair',uair:'uair',dair:'dair',ledgeAtk:'kick',getupAtk:'dsmash',throw:'cast',
+  const AM={tauntU:'tnU',tauntS:'tnS',tauntD:'tnD',jab1:'jab',jab2:'jab2',jab3:'kick',ftilt:'kick',utilt:'usmash',dtilt:'dsmash',grab:'jab',dgrab:'jab',fthrow:'jab2',bthrow:'bair',uthrow:'usmash',dthrow:'dsmash',dash:'dashk',fsmash:'fsmash',usmash:'usmash',dsmash:'dsmash',nair:'nair',fair:'fair',bair:'bair',uair:'uair',dair:'dair',ledgeAtk:'kick',getupAtk:'dsmash',throw:'cast',
     homura:{nspec:'cast',sspec:'dashp',uspec:'rise',dspec:'burst',ult:'burst',jab3:'spinkick',ftilt:'jab',utilt:'uppercut',dsmash:'sweep',fair:'axe',uair:'flipk',dair:'stomp'},kagari:{nspec:'cast',sspec:'dashp',uspec:'rise',dspec:'burst',ult:'burst',jab3:'spinkick',ftilt:'jab',utilt:'uppercut',dsmash:'sweep',fair:'axe',uair:'flipk',dair:'stomp'},
     gantetsu:{nspec:'fsmash',sspec:'tackle',uspec:'rocket',dspec:'pound',dspecAir:'plunge',gpLand:'pound',ult:'pound',taunt:'flex',jab3:'headbutt',ftilt:'tackle',utilt:'tele',dtilt:'stomp',dash:'tackle',fsmash:'pound',usmash:'uppercut',dsmash:'stomp',nair:'lariat',fair:'pound',dair:'body'},tesshin:{nspec:'fsmash',sspec:'tackle',uspec:'rocket',dspec:'pound',dspecAir:'plunge',gpLand:'pound',ult:'pound',taunt:'flex',jab3:'headbutt',ftilt:'tackle',utilt:'tele',dtilt:'stomp',dash:'tackle',fsmash:'pound',usmash:'uppercut',dsmash:'stomp',nair:'lariat',fair:'pound',dair:'body'},
     tsubame:{nspec:'cast',sspec:'dashp',uspec:'whirl',dspec:'counter',counterHit:'fsmash',ult:'dashp',taunt:'whirl',jab3:'kickrush',ftilt:'spinkick',utilt:'flipk',usmash:'whirl',nair:'whirl',fair:'kickrush',uair:'flipk',dair:'drill'},hayate:{nspec:'cast',sspec:'dashp',uspec:'whirl',dspec:'counter',counterHit:'fsmash',ult:'dashp',taunt:'whirl',jab3:'kickrush',ftilt:'spinkick',utilt:'flipk',usmash:'whirl',nair:'whirl',fair:'kickrush',uair:'flipk',dair:'drill'},
@@ -6284,7 +6317,7 @@ const R3MAKE=()=>{
     const Tp=A.thru&&!A.seq?Object.assign({},Hp,A.thru):null;
     const H=HA[an],inW=f.charging||mf<s0-1,rec=mf>s1+(m.total-s1)*.55;
     hh[0]=rec?ST.nh:H?(inW?H[2]||H[0]:H[0]):'fist';hh[1]=rec?ST.fh:H?(inW?H[3]||H[1]:H[1]):'fist';
-    hh[2]=f.charging?5:inW?7:rec?0:(m.smash||m.total>30||!f.grounded?2:7);if(f.moveId==='taunt')hh[2]=4;
+    hh[2]=f.charging?5:inW?7:rec?0:(m.smash||m.total>30||!f.grounded?2:7);if(/^taunt/.test(f.moveId)){hh[2]=4;if(f.moveId!=='taunt'&&ST.nh==='grip')hh[0]='grip'}
     let P;
     if(f.charging){P=Object.assign({},Wp);P.twist+=Math.sin(G.frame*1.7)*.05;P.lean+=Math.sin(G.frame*2.3)*.03;return P}
     if(mf<s0){const k=mf/s0;P=k<.65?mixP(base,Wp,ease(k/.65)):mixP(Wp,Hp,ease((k-.65)/.35))}
@@ -6310,7 +6343,8 @@ const R3MAKE=()=>{
     switch(s){
       case'run':{const sp=clamp(Math.abs(f.vx)/f.c.run,0,1),dash=f.st<10&&sp>.85&&!(f.skid>0),ph=r.ph*Math.PI*2,sw=Math.cos(ph);
         // うでは足と反対にふる。ひじは直角、手はかるくにぎる
-        Object.assign(P,{lean:.1+.42*sp+(dash?.2:0),twist:-sw*.42*sp,py:sw*.22*sp,side:Math.sin(ph)*.03,na:-sw*(.35+1.0*sp)+.12,fa:sw*(.35+1.0*sp)+.12,ne:.75+.8*sp+sw*-.4*sp,fe:.75+.8*sp+sw*.4*sp,no:.14,fo:.14,hx:.02-.12*sp,nw:.1,fw:.1,nr:.35,fr:.35,bl:.9});H('loose','loose',sp>.85?7:0);
+        Object.assign(P,{lean:.1+.42*sp+(dash?.2:0),twist:-sw*.42*sp,py:sw*.22*sp,side:Math.sin(ph)*.055,na:-sw*(.35+1.0*sp)+.12,fa:sw*(.35+1.0*sp)+.12,ne:.75+.8*sp+sw*-.4*sp,fe:.75+.8*sp+sw*.4*sp,no:.14,fo:.14,hx:.02-.12*sp,nw:.1,fw:.1,nr:.35,fr:.35,bl:.9});H('loose','loose',sp>.85?7:0);
+        if(f.wk){const w=clamp(sp/.58,0,1),A=.36+.3*w,b2=Math.cos(ph*2),sn=Math.sin(ph);Object.assign(P,{lean:.1+.08*w+b2*.018,twist:-sw*(.2+.16*w),py:sw*(.12+.1*w),side:sn*(.045+.03*w),na:-sw*A+.16,fa:sw*A+.16,ne:.78+.3*w-sw*.32,fe:.78+.3*w+sw*.32,no:.14,fo:.14,nw:.1,fw:.1,nr:.3,fr:.3,hx:-.02-b2*.03,bl:.9});H('loose','loose',0)}
         if((cid==='tsubame'||cid==='hayate')&&sp>.6){Object.assign(P,{lean:.72,na:-1.15+sw*.06,fa:-1.05-sw*.06,ne:.18,fe:.18,no:.28,fo:.28,twist:0,hx:-.55,nr:0,fr:0});H('chop','chop',7)}
         else if((cid==='gantetsu'||cid==='tesshin')||cid==='dongara'){P.no=.42;P.fo=.42;P.side*=2.4;H('fist','fist',7)}
         else if(cid==='genko'||(cid==='homura'||cid==='kagari')){P.ne+=.25*sp;P.fe+=.25*sp;H('fist','fist',sp>.85?7:0)}
@@ -6328,12 +6362,19 @@ const R3MAKE=()=>{
         const u=ease(clamp((f.vy+4)/9,0,1)),AU=(AIRC[cid]||[AIR_UP])[0],AD=(AIRC[cid]||[0,AIR_DN])[1];for(const k in AU){const d0=AD[k]===undefined?P[k]:AD[k];P[k]=AU[k]+(d0-AU[k])*u}for(const k in AD)if(AU[k]===undefined)P[k]+=(AD[k]-P[k])*u;H(cid==='genko'||(cid==='gantetsu'||cid==='tesshin')||(cid==='homura'||cid==='kagari')&&u<.5?'fist':u>.5?'open':'loose',cid==='genko'||(cid==='gantetsu'||cid==='tesshin')||(cid==='homura'||cid==='kagari')&&u<.5?'fist':u>.5?'open':'loose');P.nr=.6;P.fr=.6;P.nw=-.25*u;P.fw=-.25*u;
         if(f.vy>f.c.fall+.5){Object.assign(P,DIVE);H('spread','spread',7)}
         P.lean+=clamp(f.vx*f.facing/f.c.air,-1,1)*.1;
+        // ふみ切り：とび上がった直後は、地面をけった足が のびきる。そこから ひざを引き上げる
+        if(f.st<8&&f.vy<-5&&!(f.djT>0)&&!(f.bjT>0)&&!(f.wjT>0)&&!(f.ftT>0)){const k=ease(1-f.st/8)*clamp((-f.vy-5)/4,0,1);P.nl+=(.14-P.nl)*k;P.nk+=(.1-P.nk)*k;P.fl+=(-.3-P.fl)*k;P.fk+=(.2-P.fk)*k;P.nt+=(.8-P.nt)*k;P.ft+=(.85-P.ft)*k;P.lean-=.1*k;P.hx-=.1*k}
+        // 上がる時は 少し のけぞり、落ちる時は 少し前へ。落ちている間は うでも ゆれる
+        {const fu=clamp(f.vy/8,0,1),fl=.45+.55*fu;P.lean+=clamp(f.vy,-12,12)*.007;P.pit+=clamp(f.vx*f.facing/f.c.air,-1,1)*.07;
+          P.na+=.22*fu+Math.sin(t*.21+.4)*.1*fl;P.fa+=.18*fu+Math.sin(t*.21+2.1)*.1*fl;P.no+=.12*fu+Math.sin(t*.27+1)*.11*fl;P.fo+=.12*fu+Math.sin(t*.27+2.3)*.11*fl;P.ne+=Math.sin(t*.24+.9)*.09*fl;P.fe+=Math.sin(t*.24+2.6)*.09*fl;
+          P.side+=Math.sin(t*.13)*.035*fl;P.hx+=Math.sin(t*.17)*.03*fl;P.nk+=.12*fu;P.fk+=.16*fu}
         // 空中では、足が少しゆれる（バタバタ）
-        P.nl+=Math.sin(t*.22)*.07;P.fl-=Math.sin(t*.22)*.07;
+        P.nl+=Math.sin(t*.22)*.12;P.fl-=Math.sin(t*.22)*.12;P.nk+=Math.sin(t*.22+1.2)*.08;P.fk-=Math.sin(t*.22+1.2)*.08;
         // 壁をけった直後・ふみ台にした直後
         if(f.wjT>0)Object.assign(P,{lean:.55,twist:-.2,na:2.3,no:.35,ne:.4,fa:-.7,fo:.5,fe:.9,nl:1.35,nk:1.9,fl:-.85,fk:.1,nt:.4,ft:.95,hx:-.35});
         else if(f.ftT>0){const q=f.ftT/16;Object.assign(P,{lean:.1-.2*q,na:2.5,no:.4,ne:.35,fa:.2,fo:.9,fe:.9,nl:.35+1.2*(1-q),nk:.15+1.9*(1-q),fl:-.1+.9*(1-q),fk:.1+1.6*(1-q),nt:.7,ft:.9,hx:-.25})}
-        if(f.djT>0){P.flip=(1-f.djT/14)*Math.PI*2;P.nl=1.5;P.fl=1.35;P.nk=2.2;P.fk=2.2;H('fist','fist')}break}
+        if(f.djT>0){P.flip=(f.djB?-1:1)*(1-f.djT/14)*Math.PI*2;P.nl=1.5;P.fl=1.35;P.nk=2.2;P.fk=2.2;H('fist','fist')}
+        else if(f.bjT>0){P.flip=-(1-f.bjT/20)*Math.PI*2;P.nl=1.4;P.fl=1.25;P.nk=2.1;P.fk=2.1;P.na=1.1;P.fa=1.0;P.ne=1.6;P.fe=1.6;H('fist','fist')}break}
       case'shield':case'sstun':Object.assign(P,{lean:.3,na:1.45,no:-.35,ne:1.95,fa:1.45,fo:-.35,fe:1.95,nk:.85,fk:.75,nl:.5,fl:-.2,hx:.15,ft:.25,nr:.2,fr:.2});H('fist','fist',5);break;
       case'roll':Object.assign(P,{lean:.9,nl:1.5,fl:1.4,nk:2.3,fk:2.3,na:1.3,fa:1.3,ne:2.3,fe:2.3,flip:(f.rollDir===f.facing?1:-1)*clamp(f.st/24,0,1)*Math.PI*2});if(P.flip===0)P.flip=.001;H('fist','fist',7);break;
       case'spot':Object.assign(P,{lean:-.35,twist:-.8,hx:-.3,na:.4,no:.5,fa:.3,fo:.5,nw:-.4,fw:-.4});H('open','open');break;
@@ -6369,9 +6410,9 @@ const R3MAKE=()=>{
     if(s==='idle'&&f.grounded&&Math.abs(f.vx)>f.c.run*.3){Object.assign(P,{lean:-.24,nl:.85,nk:.35,fl:-.1,fk:1.0,na:.7,no:.45,fa:.5,fo:.6,ne:1.0,fe:1.0,hx:.05,nt:-.4,ft:.2});H('open','open')}
     // 待機：呼吸・体重の移動。ときどき足や指を動かす
     else if(s==='idle'||s==='respawn'||s==='sdrop'){const b=Math.sin(t*.07+r.sd),b2=Math.sin(t*.023+r.sd*2);
-      P.na+=b*.05;P.fa+=b*.05;P.lean+=b*.025;P.side+=b2*.05;P.hx-=b*.02;P.nk+=b*.045;P.fk+=b*.05;P.nl+=b*.02;
-      const BN={homura:[.105,.2],kagari:[.105,.2],genko:[.14,.34],tsubame:[.09,.16],hayate:[.09,.16],jin:[.055,.08],tsurugi:[.06,.1],yaiba:[.06,.1],dongara:[.08,.2],gantetsu:[.05,.12],tesshin:[.05,.12],volt:[.1,.1],inazuma:[.1,.1],yataro:[.07,.1],mebuki:[.07,.16],tsubomi:[.07,.16],shizuku:[.05,.07]}[cid]||[.07,.1],q=1-Math.abs(Math.sin(t*BN[0]+r.sd)),qa=q*BN[1]*1.25;
-      P.nk+=qa;P.fk+=qa*1.05;P.nl+=qa*.5;P.fl+=qa*.42;P.lean+=qa*.12;P.ft+=qa*.3;
+      P.na+=b*.1;P.fa+=b*.09;P.lean+=b*.045;P.side+=b2*.06;P.hx-=b*.04;P.nk+=b*.05;P.fk+=b*.055;P.nl+=b*.025;P.twist+=b2*.055;P.no+=b*.05;P.fo+=b*.05;P.ne-=b*.07;P.fe-=b*.07;P.py-=b2*.03;
+      const BN={homura:[.105,.2],kagari:[.105,.2],genko:[.14,.34],tsubame:[.09,.16],hayate:[.09,.16],jin:[.055,.08],tsurugi:[.06,.1],yaiba:[.06,.1],dongara:[.08,.2],gantetsu:[.05,.12],tesshin:[.05,.12],volt:[.1,.1],inazuma:[.1,.1],yataro:[.07,.1],mebuki:[.07,.16],tsubomi:[.07,.16],shizuku:[.05,.07]}[cid]||[.07,.1],q=1-Math.abs(Math.sin(t*BN[0]+r.sd)),qa=q*Math.min(.46,Math.max(BN[1],.13)*1.7);
+      P.nk+=qa;P.fk+=qa*1.05;P.nl+=qa*.5;P.fl+=qa*.42;P.lean+=qa*.14;P.ft+=qa*.3;P.na-=qa*.16;P.fa-=qa*.14;P.hx+=qa*.05;
       if(cid==='genko'){P.na+=Math.sin(t*.14+r.sd)*.16;P.fa-=Math.sin(t*.14+r.sd)*.16;P.twist+=Math.sin(t*.07+r.sd)*.08}
       else if((cid==='homura'||cid==='kagari')){P.na+=Math.sin(t*.105+r.sd)*.07;P.fa-=Math.sin(t*.105+r.sd)*.07}
       else if(cid==='dongara'){P.no+=b2*.16;P.fo-=b2*.16;P.na+=b*.1;P.fa-=b*.08;P.side+=b2*.05}
@@ -6466,23 +6507,42 @@ const R3MAKE=()=>{
     if(running){const v=Math.abs(f.vx),T1=h*lerp(.34,.54,sp)/(v*lerp(.6,.25,sp));r.ph=(r.ph+dt/clamp(T1,11,60))%1}
     r.rw+=((running?1:0)-r.rw)*(1-Math.pow(running?.45:.55,dt));if(r.rw<.01)r.rw=0;
     STK.b='';STK.k=0;STK.sy=1;STK.nog=0;const P=s==='attack'&&f.move?attackPose(f,HH):statePose(f,r,dt,HH);
+    if(f.ang&&s==='attack'){P.lean-=.2*f.ang;P.hx-=.1*f.ang;P.na+=.3*f.ang;P.nl+=.2*f.ang}
     if(f.hands){HH[0]=f.hands;HH[1]=f.hands}
     if(!still&&s==='hitstun'&&f.tumble&&!f.grounded){r.tum+=Math.min(.45,Math.hypot(f.kbx,f.kby)*.016+.08)*dt*(f.kbx*f.facing>=0?-1:1);P.flip=r.tum}else r.tum=0;
     const k=still?1:(s==='stun'&&f.frz?0:1-Math.pow(1-(s==='attack'?(STK.k>.7?.84:.64):s==='win'?.2:.38),dt)),cur=r.cur;
-    for(const key of PK){if(key==='flip'||key==='spin')continue;cur[key]+=(P[key]-cur[key])*k}
+    if(still||k===0){for(const key of PK){if(key==='flip'||key==='spin')continue;cur[key]+=(P[key]-cur[key])*k}if(still&&r.vel)for(const key in r.vel)r.vel[key]=0}
+    else{
+      const V=r.vel||(r.vel={}),atk=s==='attack',W0=atk?(STK.k>.7?1.5:1.08):s==='win'||s==='pose'?.3:s==='hitstun'?.64:s==='air'&&f.st<8?.82:.58,Z0=s==='hitstun'?.46:.6,n=Math.max(1,Math.ceil(dt*(W0>1?3:2))),hs=dt/n;
+      for(const key of PK){if(key==='flip'||key==='spin')continue;const g=SPG[key];
+        if(!g){cur[key]+=(P[key]-cur[key])*k;continue}
+        let x=cur[key],v=V[key]||0;const w=W0*g[0],z=Z0+g[1],tg=P[key];
+        for(let q=0;q<n;q++){v+=(w*w*(tg-x)-2*z*w*v)*hs;x+=v*hs}
+        cur[key]=x;V[key]=clamp(v,-1,1)}
+      // ひじ・ひざは 反対には曲がらない
+      for(const key of ['ne','fe','nk','fk'])if(cur[key]<0){cur[key]=0;if(V[key]<0)V[key]=0}
+    }
+    // いきおいの なごり：体が急に速さを変えると、うで・頭・上半身が おくれて ゆれる（技・つかみ・ガードの間は 小さく）
+    let io=0,ih=0,il=0;
+    if(!still){const I=r.inr||(r.inr={a:0,av:0,h:0,hv:0,l:0,lv:0,vx:f.vx,vy:f.vy});
+      let ax=clamp((f.vx-I.vx)*f.facing,-8,8),ay=clamp(f.vy-I.vy,-12,12);I.vx=f.vx;I.vy=f.vy;
+      if(f.hitlag>0||s==='hitstun'||s==='dead'||s==='respawn'||s==='held'||s==='ledge'||s==='climb'||s==='out'||(s==='stun'&&f.frz)){ax=0;ay=0}
+      const sp1=(o,v,imp,w,z)=>{I[v]+=imp;for(let q=0;q<2;q++){I[v]+=(-w*w*I[o]-2*z*w*I[v])*dt*.5;I[o]+=I[v]*dt*.5}I[o]=clamp(I[o],-.55,.55)};
+      sp1('a','av',-ax*.02+ay*.007,.3,.34);sp1('h','hv',-ax*.006-ay*.006,.34,.42);sp1('l','lv',-ax*.007,.36,.5);
+      const m=s==='attack'||s==='grab'||s==='shield'||s==='sstun'||s==='down'?.25:1;io=I.a*m;ih=I.h*m;il=I.l*m}
     for(const key of['flip','spin']){if(P[key]!==0)cur[key]=P[key];else cur[key]=Math.atan2(Math.sin(cur[key]),Math.cos(cur[key]))*(1-k)}
     const near=f.facing>0?'m':'p',far=near==='m'?'p':'m',sN=near==='m'?-1:1;
-    r.torso.rotation.set(cur.lean,-sN*(cur.twist+cur.py),cur.side);r.hips.rotation.y=sN*cur.py;
+    r.torso.rotation.set(cur.lean+il,-sN*(cur.twist+cur.py),cur.side);r.hips.rotation.y=sN*cur.py;
     // 近くの相手の方を、少しだけ見る（上にいれば見上げ、下にいれば見下ろす）
     if(!still&&!f.show){let best=null,bd=1e9;for(const o of G.fighters){if(o===f||o.state==='out'||o.state==='dead')continue;const d=Math.abs(o.x-f.x)+Math.abs(o.y-f.y);if(d<bd){bd=d;best=o}}
       const lookOK=s==='idle'||s==='run'||s==='air'||s==='crouch'||s==='shield'||s==='jsq'||s==='land';
       const tp=best&&bd<520&&lookOK?clamp((best.cy-f.cy)/260,-.45,.35):0;r.lk=(r.lk||0)+(tp-(r.lk||0))*(1-Math.pow(.86,dt))}
     let hy18=-.3*f.facing;if(s==='idle'||s==='run'||s==='air'||s==='crouch'||s==='jsq'||s==='land'||s==='attack'||s==='grab'||s==='respawn')hy18=clamp((s==='attack'?.88:s==='run'?.82:.72)*f.facing-(r.yaw-sN*cur.twist),-.85,.85);
     r.hy18=r.hy18===undefined||f.show?hy18:r.hy18+(hy18-r.hy18)*(1-Math.pow(.62,dt));
-    r.head.rotation.set(cur.hx+(still?0:r.lk||0),still?0:r.hy18,-cur.side*.6);
+    r.head.rotation.set(cur.hx+ih-il*.6+(still?0:r.lk||0),still?0:r.hy18,-cur.side*.6);
     // うで・手首・指
     const A=(kk,sw,out,el,w,ro)=>{const a=r.arm[kk],sg=a.s;a.sh.rotation.set(-sw,0,out*sg);a.el.rotation.set(-el,0,0);a.wr.rotation.set(0,-sg*ro,-sg*w)};
-    A(near,cur.na,cur.no,cur.ne,cur.nw,cur.nr);A(far,cur.fa,cur.fo,cur.fe,cur.fw,cur.fr);
+    A(near,cur.na+io,cur.no,cur.ne+Math.abs(io)*.35,cur.nw,cur.nr);A(far,cur.fa+io*.85,cur.fo,cur.fe+Math.abs(io)*.3,cur.fw,cur.fr);
     const sv=r.sv||(r.sv={nh:0,fh:0,nf:0,ff:0,hd:0,sy:1,ng:0});
     for(const q of['nh','fh','nf','ff','hd']){const tg=STK.k>0&&STK.b.indexOf(q)>=0?STK.k*(STK.s-1):0;sv[q]+=(tg-sv[q])*(still?1:1-Math.pow(tg>sv[q]?.25:.62,dt));if(Math.abs(sv[q])<.004)sv[q]=0}
     {const ty=STK.sy>1?1+(STK.sy-1)*clamp(STK.k,0,1):1;sv.sy+=(ty-sv.sy)*(still?1:1-Math.pow(ty>sv.sy?.3:.6,dt));sv.ng+=(STK.nog-sv.ng)*(still?1:1-Math.pow(.45,dt));if(sv.ng<.01)sv.ng=0}
@@ -6503,7 +6563,7 @@ const R3MAKE=()=>{
       hy=lerp(hy,hy0,ng);
     }
     if(rw>0){ // 走り
-      const hipR=D.hipH*(.955-.05*sp)-h*.016*sp*Math.cos((r.ph-lerp(.6,.25,sp)/2)*Math.PI*4);hy=lerp(hy,hipR-D.hipH,rw);
+      const hipR=D.hipH*(.955-.05*sp)-h*(f.wk?-(.013+.014*sp):.03*sp)*Math.cos((r.ph-lerp(.6,.25,sp)/2)*Math.PI*4);hy=lerp(hy,hipR-D.hipH,rw);
       for(const[kk,u]of[[near,r.ph],[far,(r.ph+.5)%1]]){const o=q[kk];stride(D,h,u,sp,SA);const I=legIK(D,SA.z+h*.035*sp,SA.y-hipR),fa=I[0]-I[1]+SA.p;o.h=lerp(o.h,I[0],rw);o.k=lerp(o.k,I[1],rw);o.a=lerp(o.a,fa,rw);o.t=lerp(o.t,SA.t,rw);o.o=lerp(o.o,.02,rw)}
     }
     // 小さな段差のない切りかわり（1コマで足が飛ばないように）
@@ -6530,9 +6590,10 @@ const R3MAKE=()=>{
     const ty=(f.state==='win'?.42:1.02)*(f.facing>0?1:-1);if(f.yaw!==undefined)r.yaw=f.yaw;else r.yaw+=(ty-r.yaw)*(1-Math.pow(f.state==='win'?.86:.55,dt));r.root.rotation.y=r.yaw;
     let x=f.x,y=-f.y;if(f.hitlag>0&&f.pend){const q=clamp((f.pend.kb||70)*.09,5,17);x+=(G.frame&1?.5:-.5)*q+(Math.random()-.5)*3;y+=(Math.random()-.5)*q*.5}
     r.root.position.set(x,y,f.z||0);
-    const sqT=(f.squash>0?-.13*f.squash:0)+(!f.grounded&&s==='air'&&f.vy<-6?.07:0)+(s==='jsq'?-.08:0);
-    r.sqv=(r.sqv||0)+(sqT-(r.sqv||0))*(1-Math.pow(.55,dt));let B=f.big||1;if(r.bv===undefined||still)r.bv=B;else r.bv+=(B-r.bv)*(1-Math.pow(.8,dt));B=r.bv;
-    r.root.scale.set(B*(1-r.sqv*.55),B*(1+r.sqv),B*(1-r.sqv*.55));
+    const sqT=(f.squash>0?-.14*f.squash:0)+(!f.grounded&&s==='air'&&f.vy<-6?.11:0)+(!f.grounded&&s==='air'&&f.vy>9?.05:0)+(s==='jsq'?-.1:0);
+    {let x=r.sqv||0,v=r.sqw||0;for(let q=0;q<2;q++){v+=(.17*(sqT-x)-.3*v)*dt*.5;x+=v*dt*.5}r.sqv=clamp(x,-.2,.16);r.sqw=v}let B=f.big||1;if(r.bv===undefined||still)r.bv=B;else r.bv+=(B-r.bv)*(1-Math.pow(.8,dt));B=r.bv;
+    {const azT=s==='attack'&&f.move?(f.charging?-.05:STK.k>.7?((f.move.smash||f.move.charge)?.085:.04):0):0;let x=r.azv||0,v=r.azw||0;for(let q=0;q<2;q++){v+=(.5*(azT-x)-.62*v)*dt*.5;x+=v*dt*.5}r.azv=clamp(x,-.08,.12);r.azw=v}
+    {const az=r.azv,up=az>0&&/^u/.test(f.moveId||'');r.root.scale.set(B*(1-r.sqv*.55-Math.abs(az)*.25),B*(1+r.sqv+(up?az:az>0?-az*.25:az*.6)),B*(1-r.sqv*.55+(up?-az*.3:az>0?az:-az*.4)))}
     let kv=false;if(s==='dead'&&f.koK>0)kv=koPlace(r,f);else r.kq=null;const vis=kv||s!=='dead'&&s!=='out'&&!((f.cid==='volt'||f.cid==='inazuma')&&s==='attack'&&f.moveId==='uspec'&&f.mf>=10&&f.mf<=13);
     r.root.visible=vis;
     let ec=null,ei=0;
@@ -7007,7 +7068,7 @@ const R3MAKE=()=>{
     c.position.set(cu.px+Math.sin(cu.yaw)*cp*ds,cu.py+Math.sin(cu.pitch)*ds,cu.pz+Math.cos(cu.yaw)*cp*ds);c.lookAt(cu.px,cu.py,cu.pz);
     ren.render(sw.s,c);
   }
-  return{get post(){return POST},init,resize,render,project,portraits,portraitOne,setQuality,show3,addActor,swLand,get sw(){return sw},get showing(){return!!(sw&&sw.on)},get ok(){return ok}};
+  return{get post(){return POST},init,resize,render,project,portraits,portraitOne,setQuality,show3,addActor,swLand,rigOf:f=>rigs.get(f),get sw(){return sw},get showing(){return!!(sw&&sw.on)},get ok(){return ok}};
 };
 const R3=(()=>{try{return R3MAKE()}catch(e){try{console.error(e)}catch(_){}return null}})();
 
@@ -7085,6 +7146,11 @@ function flickTick(r){
     if(f.up){if(f.sent&&!(f.dt>0)){FL[b]=null;const el=BE.find(e=>e.dataset.b===b);if(el)delete el.dataset.fl}f.sent=f.on}
   }
 }
+const DSHQ={};
+// ダッシュの合図：8コマ以内に 中立ちかくから 大きくたおした＝はじき。たおしている間は つづく。ゆっくり いっぱいまで たおした時は、少し歩いてから走り出す
+function dashOf(id,r){const Q=DSHQ[id]||(DSHQ[id]={h:[0,0,0,0,0,0,0,0],d:0,w:0}),ax=Math.abs(r.x),sx=r.x>0?1:-1;
+  if(ax>.6){if(Q.d!==sx){let mn=1;for(const v of Q.h)mn=Math.min(mn,v*sx);if(mn<=.3){Q.d=sx;Q.w=0}else{if(ax>.9)Q.w++;if(Q.w>=12){Q.d=sx;Q.w=0}}}}else{Q.d=0;Q.w=0}
+  Q.h.push(r.x);Q.h.shift();return Q.d}
 function readHuman(id){
   const two=!!(G.cfg&&G.cfg.humans===2),r=readKeyboard(id,two),p=readPad(id);
   const m=s=>{r.x=clamp(r.x+s.x,-1,1);r.y=clamp(r.y+s.y,-1,1);if(s.jump&&!r.jump)r.tapJ=false;r.jump=r.jump||s.jump;r.atk=r.atk||s.atk;r.sp=r.sp||s.sp;r.gd=r.gd||s.gd;r.ult=r.ult||s.ult;r.taunt=r.taunt||!!s.taunt;r.grab=r.grab||!!s.grab;for(const k of FLK)if(s[k])r[k]=true};
@@ -7096,7 +7162,7 @@ function readHuman(id){
     if(sj&&!bj)r.tapJ=true;
     flickTick(r);
   }
-  r.assist=!!S.assist;r.ac=false;r.an=false;r.hu=true;
+  r.assist=!!S.assist;r.ac=false;r.an=false;r.hu=true;r.wd=S.wdash!==0;r.dsh=r.wd?dashOf(id,r):0;r.sfs=S.sfs!==0;
   return r;
 }
 function afterTick(){KTAP.clear();TL.jump=TL.atk=TL.sp=TL.gd=TL.ult=TL.taunt=TL.grab=false}
@@ -7274,7 +7340,7 @@ $('keyReset').onclick=()=>{S.keys={};KEFF=null;UI.keyWait=null;store.set('fa-set
 // ================= 画面・メニュー =================
 const app=$('app'),view=$('view');
 const UI={screen:'title',paused:false};
-const S=Object.assign({dof:1,vcv:1,voc:1,mode:1,tm:2,lva:2,dn:0,txt:0,form:0,lv9:5,v17:0,fun:'',co:0,nteam:0,crs:1,cpu:1,lv:2,stock:3,stage:'random',c1:'homura',c2:'tsubame',rule:'stock',items:1,ult:1,q:'auto',ncpu:0,bgm:1,assist:1,ac:1,tapj:0,bsz:'m',hand:'r',vib:1,flick:1,ring:1,v15:0,sens:'m',camz:'m'},store.get('fa-set',{}));S.ac=0;S.ring=0;if(!S.v17){S.v17=1;S.lva=clamp(S.lv|0||2,1,4);S.ult=2;if(S.rule!=='time')S.rule='stock';S.items=S.items?1:0}if(!S.v15){S.v15=1;S.items=0;if(S.mode===10||S.mode===11)S.mode=1}
+const S=Object.assign({dof:1,vcv:1,voc:1,mode:1,tm:2,lva:2,dn:0,txt:0,form:0,lv9:5,v17:0,fun:'',co:0,nteam:0,crs:1,cpu:1,lv:2,stock:3,stage:'random',c1:'homura',c2:'tsubame',rule:'stock',items:1,ult:1,q:'auto',ncpu:0,bgm:1,assist:1,ac:1,tapj:0,wdash:1,sfs:1,bsz:'m',hand:'r',vib:1,flick:1,ring:1,v15:0,sens:'m',camz:'m'},store.get('fa-set',{}));S.ac=0;S.ring=0;if(!S.v17){S.v17=1;S.lva=clamp(S.lv|0||2,1,4);S.ult=2;if(S.rule!=='time')S.rule='stock';S.items=S.items?1:0}if(!S.v15){S.v15=1;S.items=0;if(S.mode===10||S.mode===11)S.mode=1}
 const CAN_VIB=!!(navigator.vibrate);
 function vib(ms){if(S.vib&&CAN_VIB&&!G.demo)try{navigator.vibrate(ms)}catch(e){}}
 function layout(){
@@ -7321,11 +7387,11 @@ function show(id){
   if(id==='setup')renderMissions();if(id)renderProf();DJ.bar();TRN.bar();TK.bar();if(id&&NAVS.has(id))NAV.onShow(id);
   layout();requestAnimationFrame(layout);
 }
-function portrait(c,cid,size,sk){
+function portrait(c,cid,size,sk,lazy){
   const C=skinC(cid,sk);c.clearRect(0,0,size,size);
   const g=c.createRadialGradient(size/2,size*.55,size*.1,size/2,size*.55,size*.5);g.addColorStop(0,C.light);g.addColorStop(1,'rgba(255,255,255,0)');
   c.fillStyle=g;c.fillRect(0,0,size,size);
-  const P=portOf(cid,sk);if(P){c.drawImage(P,0,0,size,size);return}
+  const P=lazy?null:portOf(cid,sk);if(P){c.drawImage(P,0,0,size,size);return}
   c.save();c.translate(size*.48,size*.58);const s=size*.58/C.h;c.scale(s,s);drawChar(c,cid,{C,facing:1,eyes:'n',anim:20});c.restore();
 }
 const mySkin=cid=>{const k=PROG.eq[cid]|0;return SKINS[cid]&&k>0&&k<SKINS[cid].length&&(SKINS[cid][k].free||PROG.own[cid+':'+k])?k:0};
@@ -7378,7 +7444,7 @@ function refresh(){
   const mark=(id,key)=>$(id).querySelectorAll('button').forEach(b=>{const v=b.dataset.v!==undefined?b.dataset.v:b.dataset.c;b.classList.toggle('sel',String(S[key])===v)});
   mark('grid1','c1');mark('grid2','c2');mark('optMode','mode');mark('optCpu','cpu');mark('optLv','lv');mark('optStock','stock');mark('optStage','stage');
   mark('optRule','rule');mark('optFun','fun');mark('optFun2','fun');mark('optTeam2','nteam');mark('optCo','co');mark('optCrs','crs');mark('optItems','items');mark('optUlt','ult');mark('optQ','q');mark('optDn','dn');mark('optTxt','txt');
-  mark('optBgm','bgm');mark('optVoc','voc');mark('optVcv','vcv');mark('optDof','dof');mark('optRing','ring');mark('optAssist','assist');mark('optTapj','tapj');mark('optBsz','bsz');mark('optHand','hand');mark('optVib','vib');for(const q of['','2']){mark('optAc'+q,'ac');mark('optFlick'+q,'flick');mark('optSens'+q,'sens')}mark('optCam','camz');app.classList.toggle('flk',!!S.flick);mark('optHand2','hand');mark('optBsz2','bsz');mark('optTapj2','tapj');applyLay();layoutBtns();
+  mark('optBgm','bgm');mark('optVoc','voc');mark('optVcv','vcv');mark('optDof','dof');mark('optRing','ring');mark('optAssist','assist');mark('optTapj','tapj');mark('optWd','wdash');mark('optSfs','sfs');mark('optBsz','bsz');mark('optHand','hand');mark('optVib','vib');for(const q of['','2']){mark('optAc'+q,'ac');mark('optFlick'+q,'flick');mark('optSens'+q,'sens')}mark('optCam','camz');app.classList.toggle('flk',!!S.flick);mark('optHand2','hand');mark('optBsz2','bsz');mark('optTapj2','tapj');applyLay();layoutBtns();
   mark('grid3','c1');mark('optRule2','rule');mark('optStock2','stock');mark('optStage2','stage');mark('optItems2','items');mark('optCpu2','ncpu');mark('optUlt2','ult');mark('optForm2','form');mark('optTime2','tm');$('optTime2').parentElement.classList.toggle('hide',S.rule!=='time');
   if(USE3D)R3.setQuality(S.q);
   NET.changed();
@@ -7392,7 +7458,7 @@ function refresh(){
 }
 function helpHTML(){
   const rows=[];
-  if(TOUCH)rows.push(['スティック','移動。上下左右に倒しながら押すと技が変わる'],['はじき','こうげき・ひっさつ・ガードのボタンは、押したまま上下左右に指をすべらせる（はじく）と、その向きの技が出る。こうげき＝地上はスマッシュ、空中はその向きの空中攻撃（下はメテオ）。つかんでいるときは、はじいた向きに投げる。設定の「ボタンはじき」でOFFにもできる'],['こうげき','タップ＝れんぞく攻撃。スティックをたおしながら押す＝強攻撃（コンボの始まりに）。上下左右にはじく＝スマッシュ（はじいて押したままで、ためる）'],['ひっさつ','必殺技。上にはじくと、空中から戻る復帰技'],['ジャンプ','軽くタップで低いジャンプ、長めに押すと高いジャンプ。空中でもう1回（ツバメは2回）。ジャンプから「こうげき」へ指をすべらせても、空中攻撃が出る'],['ガード','ガード。ガード中に横で回避、下でその場回避（ボタンをはじいてもよい）。空中で押すと空中回避']);
+  if(TOUCH)rows.push(['スティック','移動。上下左右に倒しながら押すと技が変わる'],['スマッシュ攻撃','スティックを 上下左右に すばやく はじきながら「こうげき」（スマブラと同じ出し方）。はじくのと 押すのが ほぼ同時なら出る。こうげきボタンのほうを はじいても出る。押したままにすると、ためて強くなる（さいだい1秒）。設定の「はじきスマッシュ」でOFFにもできる'],['こうげき','タップ＝弱こうげき（つづけて押すと れんぞく）。スティックを たおしたまま 押す＝強攻撃。走りながら＝ダッシュ攻撃。スティックを はじきながら＝スマッシュ攻撃'],['はじき','こうげき・ひっさつ・ガードのボタンは、押したまま上下左右に指をすべらせる（はじく）と、その向きの技が出る。こうげき＝地上はスマッシュ、空中はその向きの空中攻撃（下はメテオ）。つかんでいるときは、はじいた向きに投げる。設定の「ボタンはじき」でOFFにもできる'],['ひっさつ','必殺技。上にはじくと、空中から戻る復帰技'],['ジャンプ','軽くタップで低いジャンプ、長めに押すと高いジャンプ。空中でもう1回（ツバメは2回）。ジャンプから「こうげき」へ指をすべらせても、空中攻撃が出る'],['ガード','ガード。ガード中に横で回避、下でその場回避（ボタンをはじいてもよい）。空中で押すと空中回避']);
   rows.push(['キーボード','移動 A D ／ ジャンプ W・スペース ／ 下 S ／ 攻撃 J ／ 強攻撃 I ／ つかみ O ／ 必殺 K ／ ガード L ／ ポーズ Esc（矢印キー＋Z X C でも可）。方向キーと J を同時に押すとスマッシュ攻撃、方向キーと I で強攻撃'],
     ['2人対戦','1P は上のキー（攻撃F 必殺G ガードH でも可）、2P は 矢印キー＋攻撃「,」必殺「.」ガード「/」（テンキー1 2 3 でも可）'],
     ['コントローラー','スティック移動 ／ 右スティック＝たおした向きのスマッシュ・空中攻撃 ／ 右ボタン攻撃 ／ 下ボタン必殺 ／ 上・左ボタンジャンプ ／ LR ガード'],
@@ -7408,10 +7474,10 @@ function helpHTML(){
     ['同じ技ばかりは弱くなる','同じ技を続けて当てると、だんだんダメージが小さくなる（ひさしぶりの技は少し強い）。いろいろな技をまぜよう。％が高いほど、自分のふっとばす力は少し上がる。よけてばかりだと、よけている時間が短くなる'],
     ['しゃがみ','スティックを下にたおして しゃがんでいると、ふっとぶ きょりが少しへる'],
     ['アイテム','はじめは なし（キャラえらびの上の「ルール」で出せる）。さわるだけ：ハート＝30％回復、スター＝しばらく無敵、でかドリンク＝しばらく大きくなって力もアップ。攻撃ボタンで拾う：ハンマー＝かってに振りまわす（ひっさつ・ガードで手ばなす）、ロケット＝相手を追いかける弾を3発、こおりボム＝投げるとこおらせる、ボム・バナナ＝攻撃ボタンで拾って、もう一度押すと投げる（バナナをふむと転ぶ）、バット＝拾って攻撃ボタンでフルスイング（3回でこわれる）'],
-    ['アピール','「アピール」ボタン（キーボードは T）で決めポーズ。ふっとばしたあとにどうぞ'],
+    ['アピール','「アピール」ボタン（キーボードは T）で決めポーズ。スティックを 上・横・下に たおしながら押すと、ガッツポーズ・手まねき・おじぎ に変わる（ぜんぶで4種類）'],
     ['つかみ','つかみボタン（またはガード中に攻撃）で相手をつかむ。ガードしている相手もつかめる。つかんだらスティックで投げ（前・後ろ・上・下）、攻撃でつかみ攻撃。つかまれたらボタン連打で早くぬけ出せる'],
     ['小ジャンプ攻撃','ジャンプのすぐあとにこうげきを押すと、低くとんで空中攻撃。コンボを始めるのに便利'],
-    ['うごき','スティックを大きくたおすと、すぐダッシュ。走り出してすぐなら、反対にたおしてくるっと切り返せる。走りながらジャンプすると勢いで遠くまで跳べる。空中でスティックを下にはじくと急降下'],
+    ['うごき','スティックを ゆっくり少し たおすと 歩き、すばやく大きく たおす（はじく）と ダッシュ。ゆっくり いっぱいまで たおした時は、少し歩いてから走り出す。歩きながらの 前＋こうげきは 横強になる。「せってい」の「ダッシュ」で、前のように たおすだけで走る形にも もどせる。走り出してすぐなら、反対にたおしてくるっと切り返せる。走りながらジャンプすると勢いで遠くまで跳べる。空中でスティックを下にはじくと急降下'],
     ['ジャストガード','攻撃が当たる直前にガードを出すと、ダメージなしで相手がスキだらけになる'],
     ['メテオ','空中で 下＋こうげき（下空中攻撃）の出始めを空中の相手に当てると、真下にたたき落とせる。場外の相手に当てると、そのまま落ちていく。全キャラ使える（ホムラとガンテツは前空中攻撃の出始めも）'],
     ['ボタン配置','設定の「ボタン配置をかえる」か、ポーズの「ボタン配置」で、画面のボタンを指で好きな場所に動かせる（大きさも1つずつ）。コントローラーのボタンやキーボードのキーのわりあても変えられる'],
@@ -7424,7 +7490,7 @@ function helpHTML(){
     ['うまさレート戦','自分と同じくらいの強さの相手との1対1。勝つとレートが上がり、次の相手も強くなる。強い相手ほど、ジャンプしすぎ・ガードしすぎなどの「クセ」を見て、先回りしてくる。とちゅうでやめても、レートは動かない'],
     ['うまさのカルテ','試合のたびに、コンボ・ついげき・命中・まもり・復帰・動きの6つを0〜100ではかって、のびをグラフにする。いまの弱いところと、それに合う練習がわかる。「きょうの練習」を3つともやると、コインがもらえる'],
     ['とっくん','ジャストガード・見きって反撃・対空・小ジャンプ攻撃・着地キャンセル・うけみ・復帰・動きのコースの8つ。クリアするとレベルが上がり、タイミングがきびしく、相手が速くなる（Lv.10まで）'],
-    ['コンボ道場','キャラごとに8つのお題。「投げから始めて 3つ以上 つなぐ」のような条件だけが出るので、合うコンボを自分で見つける（手順もお手本も出ない）。相手の％は 上のボタンで変えられる。見つけたコンボは 一覧にのこる。はやさ100%で 2回成功すると「極」。クリアと極の数で、コンボ段位が10級から名人まで上がる。「うでだめし」は、30秒で何点とれるかの腕くらべ（ちがうコンボを つなぐほど高得点）'],
+    ['コンボ道場','キャラごとに9つのお題。「投げから始めて 3つ以上 つなぐ」のような条件だけが出るので、合うコンボを自分で見つける（手順もお手本も出ない）。相手の％は 上のボタンで変えられる。見つけたコンボは 一覧にのこる。はやさ100%で 2回成功すると「極」。クリアと極の数で、コンボ段位が10級から名人まで上がる。「うでだめし」は、30秒で何点とれるかの腕くらべ（ちがうコンボを つなぐほど高得点）'],
     ['コンボからぬけ出す','のけぞりが終わったら すぐ動ける。空中回避（ガード）・ジャンプ・出の早い空中攻撃で ぬけ出そう。くらった瞬間に スティックをたおして ふっとぶ向きをずらすのも大事。同じ技をくり返されるほど、のけぞりは短くなる'],
     ['キャラ','ホムラ＝炎の技、ガンテツ＝重い一撃、ツバメ＝速い連続技、ボルト＝電気とのびる腕、ドンガラ＝ガードごとつかむジャイアントスイング（横必殺）、ヤタロウ＝ためる矢（必殺を長押し）とワナ、ゲンコ＝パンチのラッシュとカウンター、メブキ＝長いツルと回復（下必殺）、ツルギ＝光の剣。横必殺を続けて押すと3連斬り、続けて当てると剣が光って強くなり、光がいっぱいのときの必殺は大きな「まんげつは」になる'],
     ['アーケード','5回の勝ち抜き戦。負けてもコンティニューできる。さいごは巨大ボス！'],
@@ -7446,6 +7512,10 @@ function helpHTML(){
     ['スタジアム','足場が左右に2つある、まっすぐなステージ。うしろの大きな画面に、KOした人や、いま勝っている人がうつる'],
     ['ほしぞらベース','宇宙にうかぶ基地のステージ。2つの足場が、まん中のまわりを ぐるぐる回る。乗ったまま運ばれるので、場所を見て とびうつろう。ステージの形を「足場3つ」「たいら」にすると 回らない'],
     ['さいはて','宇宙のはてにうかぶ、台のない まったいらなステージ。足場がないので、地上のかけひきと 復帰のうまさが そのまま出る'],
+    ['ふりむき必殺技','上・下・その場の必殺技は、スティックを後ろへ たおしながら出すと 後ろ向きに出る。出してすぐ（4コマ以内）に 後ろへ はじいても ふりむく。空中では、流れていた向きも 反対になる'],
+    ['うちわけ攻撃','横強と 横スマッシュは、スティックを ななめ上・ななめ下に たおしながら出すと、当たる高さと ふっとぶ角度が 少し変わる'],
+    ['こうげき長押し','こうげきを押したままにすると、弱こうげきが つづけて出る'],
+    ['ヒットストップずらし','攻撃をくらって止まっている間に、スティックを左右（空中なら上下も）に はじくと、はじいた向きへ 少しだけ ずれる。1回の攻撃につき 3回まで。ふっとぶ向きの ずらしと合わせて、コンボから ぬけるのに使う。ずらしが きいた時は 水色の輪が出る。れんしゅうの「相手の動き」を「ずらす」にすると、相手が ずらしてくる'],
     ['遠くのぼかし','3Dの絵では、遠くの景色を少しぼかし、光をにじませて、キャラが はっきり見えるようにしている。動きが重い時は 自動で止まる。「せってい」の「遠くのぼかし」で消せる（画質を「かるい」にしても止まる）'],
     ['あそびかた','そうさ れんしゅう＝ボタンの使い方を1つずつためせる。れんしゅう＝のけぞりの長さや、押したタイミング（はやい・おそい）を見ながら技をためせる。相手の％・動き（ガード・ジャンプ・ぬけだす）・ゲームの速さも変えられる。ぞくぞく組手＝つぎつぎ出てくる相手を何人たおせるか挑戦'],
     ['ごほうび','試合でコインと経験値がもらえる。ランクが高いほど多い。毎日のミッション・ログインボーナス・実績でもコインがたまる。コインはコレクションのカプセルで色ちがいに交換'],
@@ -7615,7 +7685,7 @@ const DJC={
   na:{m:/^nair$/,b:'a',air:1,t:'空中'},fa:{m:/^fair$/,b:'a',d:'f',air:1,t:'空中前'},ba:{m:/^bair$/,b:'a',d:'b',air:1,t:'空中後ろ'},ua:{m:/^uair$/,b:'a',d:'u',air:1,t:'空中上'},xa:{m:/^dair$/,b:'a',d:'d',air:1,t:'空中下'},
   sn:{m:/^(nspec|p:)/,b:'s',t:'ひっさつ'},ss:{m:/^(sspec|swing)/,b:'s',d:'f',t:'横ひっさつ'},su:{m:/^uspec/,b:'s',d:'u',t:'上ひっさつ'},sd:{m:/^(dspec|gpLand|p:)/,b:'s',d:'d',t:'下ひっさつ'},
   gr:{b:'g',t:'つかみ'},td:{m:/^dthrow$/,d:'d',th:1,t:'下なげ'},tu:{m:/^uthrow$/,d:'u',th:1,t:'上なげ'},tf:{m:/^fthrow$/,d:'f',th:1,t:'前なげ'},tb:{m:/^bthrow$/,d:'b',th:1,t:'後ろなげ'},
-  J:{b:'j',t:'ジャンプ'},j:{b:'j',t:'小ジャンプ',s:1},W:{b:'j',t:'空中ジャンプ',air:1},C:{b:'g',t:'おいかけ'},L:{t:'着地'},F:{t:'急降下'},K:{t:'ガード着地'},
+  J:{b:'j',t:'ジャンプ'},j:{b:'j',t:'小ジャンプ',s:1},W:{b:'j',t:'空中ジャンプ',air:1},C:{b:'g',t:'おいかけ'},L:{t:'着地'},F:{t:'急降下'},f:{t:'急降下'},K:{t:'ガード着地'},
 };
 // お手本：手順どおりに、決めたタイミングで入力する（さがす道具もこれを使う）
 class DemoCtl{
@@ -7631,10 +7701,10 @@ class DemoCtl{
     // ns＝前の入力が まだ「決まって」いない間は、スティックで寄らない（さがす道具と同じ動きにする）
     if(p==='gr'){if(f.state==='grab'&&f.holdT>=3)return f.holdT-3;this.ns=true;return-1}
     if(p==='J'||p==='j'||p==='W'){if(f.state==='air'&&!f.grounded&&(p!=='W'||(f.ajN|0)!==(this.aj0|0)))return this.wt++;this.ns=true;return-1}
-    if(p==='F')return this.wt++;
+    if(p==='F'||p==='f')return this.wt++;
     if(p==='L'||p==='K'){if(!f.grounded||f.state==='attack'){this.ns=true;return-1}return this.free()?this.wt++:-1}
     if(!t||!(t.cmbR||[]).length||this.hitN===undefined||t.cmbR.length<this.hitN){this.ns=true;return-1} // まだ当たっていない
-    if(s[k]==='L'||s[k]==='K'||s[k]==='j2'||s[k]==='j3')return this.wt++; // 弱の2・3段目は、当たったら すぐ押す
+    if(s[k]==='L'||s[k]==='K'||s[k]==='j2'||s[k]==='j3'||s[k]==='f')return this.wt++; // 弱の2・3段目は、当たったら すぐ押す
     return this.free()?this.wt++:-1;
   }
   read(){
@@ -7662,13 +7732,13 @@ class DemoCtl{
     else if(q.b==='j'){r.jump=true;this.aj0=f.ajN|0;if(c==='J'){n=22;u=2}else if(c==='W')n=3;else n=1;const dx=t?t.x-f.x:0;if(this.sx[this.k]!==0&&Math.abs(dx)>DZA)r.x=sign(dx)}
     else if(q.b==='g')r.grab=true;
     else if(q.th){n=4;if(q.d==='u')r.y=-1;else if(q.d==='d')r.y=1;else r.x=sd}
-    else if(c==='F'){r.y=1;n=2}
+    else if(c==='F'||c==='f'){r.y=1;n=2}
     else if(c==='K')this.kW=1;
-    if(q.b||q.th||c==='F'){const h=Object.assign({},r);this.hold={r:h,n:n-1,u,ms:f.ms};if(this.hold.n<=0)this.hold=null}
+    if(q.b||q.th||c==='F'||c==='f'){const h=Object.assign({},r);this.hold={r:h,n:n-1,u,ms:f.ms};if(this.hold.n<=0)this.hold=null}
   }
 }
 // お題：n=名前 s=手順 d=入力の間（つながる瞬間からのコマ数） p=相手の％ x=はなれ具合 lv=むずかしさ
-const DJT={"homura":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 30％","lv":3,"g":{"d":30,"h":3}},{"n":"5ヒット","lv":4,"g":{"h":5}},{"n":"奥義・ほむら舞","lv":5,"g":{"h":6,"d":45}}],"kagari":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 30％","lv":3,"g":{"d":30,"h":3}},{"n":"5ヒット","lv":4,"g":{"h":5}},{"n":"奥義・ほむら舞","lv":5,"g":{"h":6,"d":45}}],"gantetsu":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 2ヒット","lv":3,"g":{"h":2},"p":60},{"n":"ダメージ 25％","lv":3,"g":{"d":25,"h":3}},{"n":"4ヒット","lv":4,"g":{"h":4}},{"n":"奥義・大がんぺき","lv":5,"g":{"h":5,"d":45}}],"tesshin":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 2ヒット","lv":3,"g":{"h":2},"p":60},{"n":"ダメージ 25％","lv":3,"g":{"d":25,"h":3}},{"n":"4ヒット","lv":4,"g":{"h":4}},{"n":"奥義・大がんぺき","lv":5,"g":{"h":4,"d":36}}],"tsubame":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 30％","lv":3,"g":{"d":30,"h":3}},{"n":"8ヒット","lv":4,"g":{"h":8}},{"n":"奥義・はやてつばめ","lv":5,"g":{"h":8,"d":55}}],"hayate":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 30％","lv":3,"g":{"d":30,"h":3}},{"n":"8ヒット","lv":4,"g":{"h":8}},{"n":"奥義・はやてつばめ","lv":5,"g":{"h":8,"d":40}}],"volt":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 2ヒット","lv":3,"g":{"h":2},"p":60},{"n":"ダメージ 15％","lv":3,"g":{"d":15,"h":3}},{"n":"5ヒット","lv":4,"g":{"h":5}},{"n":"奥義・らいめい乱舞","lv":5,"g":{"h":7,"d":40}}],"inazuma":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 2ヒット","lv":3,"g":{"h":2},"p":60},{"n":"ダメージ 15％","lv":3,"g":{"d":15,"h":3}},{"n":"5ヒット","lv":4,"g":{"h":5}},{"n":"奥義・らいめい乱舞","lv":5,"g":{"h":7,"d":40}}],"dongara":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 2ヒット","lv":3,"g":{"h":2},"p":60},{"n":"ダメージ 25％","lv":3,"g":{"d":25,"h":3}},{"n":"4ヒット","lv":4,"g":{"h":4}},{"n":"奥義・大せんぷう","lv":5,"g":{"h":5,"d":35}}],"yataro":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 30％","lv":3,"g":{"d":30,"h":3}},{"n":"5ヒット","lv":4,"g":{"h":5}},{"n":"奥義・もりのあらし","lv":5,"g":{"h":6,"d":45}}],"genko":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 25％","lv":3,"g":{"d":25,"h":3}},{"n":"5ヒット","lv":4,"g":{"h":5}},{"n":"奥義・こぶし祭り","lv":5,"g":{"h":7,"d":45}}],"mebuki":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 45％","lv":3,"g":{"d":45,"h":3}},{"n":"6ヒット","lv":4,"g":{"h":6}},{"n":"奥義・はなふぶき","lv":5,"g":{"h":7,"d":50}}],"tsubomi":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 45％","lv":3,"g":{"d":45,"h":3}},{"n":"6ヒット","lv":4,"g":{"h":6}},{"n":"奥義・はなふぶき","lv":5,"g":{"h":7,"d":50}}],"tsurugi":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 35％","lv":3,"g":{"d":35,"h":3}},{"n":"6ヒット","lv":4,"g":{"h":6}},{"n":"奥義・まんげつの舞","lv":5,"g":{"h":8,"d":45}}],"yaiba":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 35％","lv":3,"g":{"d":35,"h":3}},{"n":"6ヒット","lv":4,"g":{"h":6}},{"n":"奥義・まんげつの舞","lv":5,"g":{"h":8,"d":45}}],"shizuku":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 40％","lv":3,"g":{"d":40,"h":3}},{"n":"6ヒット","lv":4,"g":{"h":6}},{"n":"奥義・ふぶきの舞","lv":5,"g":{"h":7,"d":50}}],"jin":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 30％","lv":3,"g":{"d":30,"h":3}},{"n":"5ヒット","lv":4,"g":{"h":5}},{"n":"奥義・むそう連斬","lv":5,"g":{"h":7,"d":45}}]};
+const DJT={"homura":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 30％","lv":3,"g":{"d":30,"h":3}},{"n":"5ヒット","lv":4,"g":{"h":5}},{"n":"奥義・ほむら舞","lv":5,"g":{"h":6,"d":45}},{"n":"急降下コンボ","lv":4,"g":{"ff":1,"h":3}}],"kagari":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 30％","lv":3,"g":{"d":30,"h":3}},{"n":"5ヒット","lv":4,"g":{"h":5}},{"n":"奥義・ほむら舞","lv":5,"g":{"h":6,"d":45}},{"n":"急降下コンボ","lv":4,"g":{"ff":1,"h":3}}],"gantetsu":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 2ヒット","lv":3,"g":{"h":2},"p":60},{"n":"ダメージ 25％","lv":3,"g":{"d":25,"h":3}},{"n":"4ヒット","lv":4,"g":{"h":4}},{"n":"奥義・大がんぺき","lv":5,"g":{"h":5,"d":45}},{"n":"急降下コンボ","lv":4,"g":{"ff":1,"h":3}}],"tesshin":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 2ヒット","lv":3,"g":{"h":2},"p":60},{"n":"ダメージ 25％","lv":3,"g":{"d":25,"h":3}},{"n":"4ヒット","lv":4,"g":{"h":4}},{"n":"奥義・大がんぺき","lv":5,"g":{"h":4,"d":36}},{"n":"急降下コンボ","lv":4,"g":{"ff":1,"h":3}}],"tsubame":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 30％","lv":3,"g":{"d":30,"h":3}},{"n":"8ヒット","lv":4,"g":{"h":8}},{"n":"奥義・はやてつばめ","lv":5,"g":{"h":8,"d":55}},{"n":"急降下コンボ","lv":4,"g":{"ff":1,"h":3}}],"hayate":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 30％","lv":3,"g":{"d":30,"h":3}},{"n":"8ヒット","lv":4,"g":{"h":8}},{"n":"奥義・はやてつばめ","lv":5,"g":{"h":8,"d":40}},{"n":"急降下コンボ","lv":4,"g":{"ff":1,"h":3}}],"volt":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 2ヒット","lv":3,"g":{"h":2},"p":60},{"n":"ダメージ 15％","lv":3,"g":{"d":15,"h":3}},{"n":"5ヒット","lv":4,"g":{"h":5}},{"n":"奥義・らいめい乱舞","lv":5,"g":{"h":7,"d":40}},{"n":"急降下コンボ","lv":4,"g":{"ff":1,"h":3}}],"inazuma":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 2ヒット","lv":3,"g":{"h":2},"p":60},{"n":"ダメージ 15％","lv":3,"g":{"d":15,"h":3}},{"n":"5ヒット","lv":4,"g":{"h":5}},{"n":"奥義・らいめい乱舞","lv":5,"g":{"h":7,"d":40}},{"n":"急降下コンボ","lv":4,"g":{"ff":1,"h":3}}],"dongara":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 2ヒット","lv":3,"g":{"h":2},"p":60},{"n":"ダメージ 25％","lv":3,"g":{"d":25,"h":3}},{"n":"4ヒット","lv":4,"g":{"h":4}},{"n":"奥義・大せんぷう","lv":5,"g":{"h":5,"d":35}},{"n":"急降下コンボ","lv":4,"g":{"ff":1,"h":3}}],"yataro":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 30％","lv":3,"g":{"d":30,"h":3}},{"n":"5ヒット","lv":4,"g":{"h":5}},{"n":"奥義・もりのあらし","lv":5,"g":{"h":6,"d":45}},{"n":"急降下コンボ","lv":4,"g":{"ff":1,"h":3}}],"genko":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 25％","lv":3,"g":{"d":25,"h":3}},{"n":"5ヒット","lv":4,"g":{"h":5}},{"n":"奥義・こぶし祭り","lv":5,"g":{"h":7,"d":45}},{"n":"急降下コンボ","lv":4,"g":{"ff":1,"h":3}}],"mebuki":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 45％","lv":3,"g":{"d":45,"h":3}},{"n":"6ヒット","lv":4,"g":{"h":6}},{"n":"奥義・はなふぶき","lv":5,"g":{"h":7,"d":50}},{"n":"急降下コンボ","lv":4,"g":{"ff":1,"h":3}}],"tsubomi":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 45％","lv":3,"g":{"d":45,"h":3}},{"n":"6ヒット","lv":4,"g":{"h":6}},{"n":"奥義・はなふぶき","lv":5,"g":{"h":7,"d":50}},{"n":"急降下コンボ","lv":4,"g":{"ff":1,"h":3}}],"tsurugi":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 35％","lv":3,"g":{"d":35,"h":3}},{"n":"6ヒット","lv":4,"g":{"h":6}},{"n":"奥義・まんげつの舞","lv":5,"g":{"h":8,"d":45}},{"n":"急降下コンボ","lv":4,"g":{"ff":1,"h":3}}],"yaiba":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 35％","lv":3,"g":{"d":35,"h":3}},{"n":"6ヒット","lv":4,"g":{"h":6}},{"n":"奥義・まんげつの舞","lv":5,"g":{"h":8,"d":45}},{"n":"急降下コンボ","lv":4,"g":{"ff":1,"h":3}}],"shizuku":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 40％","lv":3,"g":{"d":40,"h":3}},{"n":"6ヒット","lv":4,"g":{"h":6}},{"n":"奥義・ふぶきの舞","lv":5,"g":{"h":7,"d":50}},{"n":"急降下コンボ","lv":4,"g":{"ff":1,"h":3}}],"jin":[{"n":"はじめの 3ヒット","lv":1,"g":{"h":3}},{"n":"弱を つかわずに 3ヒット","lv":1,"g":{"nj":3,"h":3}},{"n":"投げから つなぐ","lv":2,"g":{"thr":1,"h":3}},{"n":"地上から 空中へ","lv":2,"g":{"ga":1,"h":3}},{"n":"60％の相手に 3ヒット","lv":3,"g":{"h":3},"p":60},{"n":"ダメージ 30％","lv":3,"g":{"d":30,"h":3}},{"n":"5ヒット","lv":4,"g":{"h":5}},{"n":"奥義・むそう連斬","lv":5,"g":{"h":7,"d":45}},{"n":"急降下コンボ","lv":4,"g":{"ff":1,"h":3}}]};
 const DJPC=[0,15,30,45,60,80,100];
 const DJ={
   spd:1,c:'homura',N:8,hk:'',
@@ -7738,13 +7808,14 @@ const DJ={
   meets(g,e){
     const R=(e.cmbR||[]).map(v=>v.replace('!','')),air=v=>/air$/.test(v),n=e.cmbS|0;
     if(n<(g.h|0)||(e.comboDmg||0)<(g.d|0)-.5||R.filter(v=>!/^jab/.test(v)).length<(g.nj|0)||R.filter(air).length<(g.air|0))return false;
+    if(g.ff&&!e.cmbFF)return false;
     if(g.thr&&!/throw$/.test(R[0]||''))return false;
     if(g.ga){const k=R.findIndex(v=>!air(v)&&!/^jab/.test(v));if(k<0||!R.slice(k+1).some(air))return false}
     if(g.u&&new Set(R).size<g.u)return false;
     return true;
   },
   // お題を ことばで
-  goal(T){const g=T.g||{},a=[];if(T.p!==undefined)a.push('相手が '+T.p+'％のとき');if(g.thr)a.push('投げから始めて');if(g.ga)a.push('地上の技から 空中の技へ');if(g.air)a.push('空中の技を '+g.air+'回');
+  goal(T){const g=T.g||{},a=[];if(T.p!==undefined)a.push('相手が '+T.p+'％のとき');if(g.thr)a.push('投げから始めて');if(g.ga)a.push('地上の技から 空中の技へ');if(g.ff)a.push('とちゅうで 急降下を入れて');if(g.air)a.push('空中の技を '+g.air+'回');
     if(g.nj)a.push('弱こうげきを使わずに '+g.nj+'つ つなぐ');else if(g.h)a.push(g.h+'つ以上 つなぐ');if(g.d)a.push('ダメージ '+g.d+'％以上');if(g.u)a.push(g.u+'しゅるいの技');return a.join('、')},
   // とぎれた わけ
   why(Q){const c=Q.s[Q.k],p=Q.s[Q.k-1];if(p==='J'||p==='j'||p==='W')return'相手に とどく高さで 出そう';if(c==='J'||c==='j'||c==='W')return'技のスキが終わる前に ジャンプを押しておく';if(p==='L'||p==='K'||p==='F')return'着地したら すぐ つぎの技';return'技のスキが終わる前に つぎを押しておく'},
@@ -7809,7 +7880,7 @@ const DJ={
   tip(c){const F=S.flick&&TOUCH,K=!TOUCH;
     return{ft:K?'横＋I（強攻撃）':'スティックを 相手のほうへ＋こうげき',ut:K?'W＋I（強攻撃）':'スティックを 上＋こうげき',dt:K?'S＋I（強攻撃）':'スティックを 下＋こうげき',da:K?'走りながら J':'走りながら こうげき',
       na:'空中で こうげき（そのまま）',fa:F?'空中で こうげきを 前へ はじく':'空中で 前＋こうげき',ba:F?'空中で こうげきを 後ろへ はじく':'空中で 後ろ＋こうげき',ua:F?'空中で こうげきを 上へ はじく':'空中で 上＋こうげき',xa:F?'空中で こうげきを 下へ はじく':'空中で 下＋こうげき',
-      fs:F?'こうげきを 前へ はじく（スマッシュ）':'前と こうげきを 同時に',us:F?'こうげきを 上へ はじく（スマッシュ）':'上と こうげきを 同時に',ds:F?'こうげきを 下へ はじく（スマッシュ）':'下と こうげきを 同時に',
+      fs:TOUCH&&S.sfs!==0?'スティックを 前へ はじきながら こうげき（スマッシュ）':F?'こうげきを 前へ はじく（スマッシュ）':'前と こうげきを 同時に',us:TOUCH&&S.sfs!==0?'スティックを 上へ はじきながら こうげき（スマッシュ）':F?'こうげきを 上へ はじく（スマッシュ）':'上と こうげきを 同時に',ds:TOUCH&&S.sfs!==0?'スティックを 下へ はじきながら こうげき（スマッシュ）':F?'こうげきを 下へ はじく（スマッシュ）':'下と こうげきを 同時に',
       ss:F?'ひっさつを 横へ はじく':'横＋ひっさつ',su:F?'ひっさつを 上へ はじく':'上＋ひっさつ',sd:F?'ひっさつを 下へ はじく':'下＋ひっさつ',
       gr:'つかみ',td:'スティックを 下（下なげ）',tu:'スティックを 上（上なげ）',tf:'スティックを 前（前なげ）',tb:'スティックを 後ろ（後ろなげ）',
       J:'ジャンプ（ながめに おす）',j:'ジャンプ（かるく タップ）',W:'もういちど ジャンプ',C:'おいかけ（つかみボタン）',L:'ちゃくち する',F:K?'空中で S（急降下）':'スティックを 下に はじく（急降下）',K:K?'地面につく直前に L':'地面につく直前に ガード'}[c]||DJC[c].t},
@@ -7832,7 +7903,7 @@ const DJ={
     {let t='お題：'+this.goal(Q.T),q=ctx.measureText(t).width;if(q>m-22){ctx.font='800 '+Math.max(11,Math.floor(fz*(m-22)/q))+FB;q=ctx.measureText(t).width}
      ctx.fillStyle='rgba(20,22,31,.78)';rr(ctx,8,y0,Math.min(q+22,m),26,10);ctx.fill();ctx.fillStyle='#ffd23f';ctx.fillText(t,19,y0+18)}
     const yb=y0+28;
-    {const a=(Q.cn|0)>=2&&(Q.ct|0)<100?'いま '+Q.cn+'つ '+Q.cd+'％':'',b=(Q.bn|0)>=2?'さいこう '+Q.bn+'つ '+Q.bd+'％':'',t=[a,b].filter(Boolean).join('　');
+    {const a=(Q.cn|0)>=2&&(Q.ct|0)<100?'いま '+Q.cn+'つ '+Q.cd+'％'+(Q.T.g&&Q.T.g.ff?(G.fighters[1]&&G.fighters[1].cmbFF?'・急降下 ○':'・急降下 まだ'):''):'',b=(Q.bn|0)>=2?'さいこう '+Q.bn+'つ '+Q.bd+'％':'',t=[a,b].filter(Boolean).join('　');
      if(t&&!fin){ctx.font='800 '+(port?13:14)+FB;const q=ctx.measureText(t).width;ctx.fillStyle='rgba(20,22,31,.7)';rr(ctx,8,yb+2,q+22,24,10);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(t,19,yb+19)}}
     this.gauge(f,port?w-128:w-172,port?yb+32:yb+6,port?120:164);
     if(fin&&!Q.dm){const k=Math.min(1,(118-Q.w)/9),R=Q.res,yy=port?h*.5:h*.55,m=Q.pf?'きわめた！':'できた！';ctx.save();ctx.translate(mid,yy);ctx.scale(.5+.5*k,.5+.5*k);tx(m,0,0,port?46:52,Q.pf?'#ffd23f':'#7dff9a');ctx.restore();
@@ -7880,13 +7951,14 @@ function drawJudge(q,f,w,yMin){
 }
 const TRIN={x:0,y:0,jump:false,atk:false,sp:false,gd:false,grab:false,ult:false,tapJ:false};
 const TRN={
-  spd:1,pc:0,kd:0,PC:[-1,0,30,60,100,150],KD:['うごかない','ガード','ジャンプ','ぬけだす'],
+  spd:1,pc:0,kd:0,PC:[-1,0,30,60,100,150],KD:['うごかない','ガード','ジャンプ','ぬけだす','ずらす'],
   start(){G.count=0;spdK=this.spd;G.dummy=G.fighters[1];G.trn={lo:null,R:[],n:0,d:0,s:0,id:-1,q:0,best:0};G.onJudge=(f,o)=>{if(G.trn&&f===G.fighters[0])G.trn.lo={o,t:0}};this.put();this.bar()},
   // はじめの場所にもどす
   put(){const[f,e]=G.fighters;if(!f||!e)return;G.projs=[];DJ.put(f,-60,1);DJ.put(e,10,-1);f.stocks=e.stocks=1;f.damage=0;e.damage=Math.max(0,this.PC[this.pc]);f.meter=e.meter=100},
   // 相手の動き
   read(){
-    const r=TRIN,e=G.fighters[1],k=TRN.kd,t=G.frame;r.jump=r.atk=r.gd=false;r.x=0;if(!e||!G.trn)return r;
+    const r=TRIN,e=G.fighters[1],k=TRN.kd,t=G.frame;r.jump=r.atk=r.gd=false;r.x=0;r.y=0;if(!e||!G.trn)return r;
+    if(k===4){const f=G.fighters[0];if(e.hitlag>0||e.state==='hitstun'){r.x=sign(e.x-f.x)||1;r.y=-.7}return r}
     if(k===1)r.gd=true;else if(k===2)r.jump=t%96<8;
     else if(k===3){if(e.state==='hitstun'){r.atk=t%8<3;r.jump=t%8>=4&&t%8<7}else if(e.state==='air'&&e.y<-24)r.gd=t%6<3}
     return r;
@@ -8358,8 +8430,8 @@ const TUT={
     {t:'左右に うごいてみよう',a:'スティックを 左右に たおす',b:'A・D か ← →',n:45,ok:f=>f.grounded&&Math.abs(f.vx)>3},
     {t:'空中で もう1回 ジャンプ',a:'ジャンプ →（空中で）ジャンプ',b:'スペースを 2回',ok:f=>f.djT>0},
     {t:'れんぞく パンチ',a:'こうげきを ポンポンと タップ',b:'J を つづけて おす',ok:f=>f.state==='attack'&&(f.moveId==='jab2'||f.moveId==='jab3')},
-    {t:'よこ スマッシュ！',a:'こうげきを よこに はじく（おして、そのまま すべらせる）',b:'D と J を どうじに おす',ok:f=>f.moveId==='fsmash'},
-    {t:'上 スマッシュ！',a:'こうげきを 上に はじく',b:'W と J を どうじに おす',ok:f=>f.moveId==='usmash'},
+    {t:'よこ スマッシュ！',a:'スティックを よこに はじきながら こうげき（こうげきボタンを よこに はじいても 出る）',b:'D と J を どうじに おす',ok:f=>f.moveId==='fsmash'},
+    {t:'上 スマッシュ！',a:'スティックを 上に はじきながら こうげき（こうげきボタンを 上に はじいても 出る）',b:'W と J を どうじに おす',ok:f=>f.moveId==='usmash'},
     {t:'空中で メテオ',a:'ジャンプして、こうげきを 下に はじく',b:'ジャンプして、S＋J',ok:f=>f.moveId==='dair'},
     {t:'ふっきわざで もどる',a:'ひっさつを 上に はじく',b:'W＋K',ok:f=>f.moveId==='uspec'},
     {t:'つかんで なげる',a:'つかみ → スティックを たおす',b:'O → 方向キー',ok:f=>/throw$/.test(f.moveId||'')},
@@ -8683,9 +8755,9 @@ const PEER_URL='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
 const STATES=['idle','run','crouch','air','jsq','attack','land','hitstun','shield','sstun','sdrop','roll','spot','dodge','helpless','ledge','climb','down','getup','tech','stun','dizzy','respawn','dead','out','grab','held','clank'];
 const MKEYS={};for(const id of CIDS)MKEYS[id]=Object.keys(MOVES[id]);
 const PKIND=['fire','blade','ball','ice','wave','arrow','bigarrow','trap','seed','moon','rocket'],IKIND=['heart','star','bomb','bat','banana','hammer','drink','gun','ibomb','orb'],PTAG2=['1P','2P','3P','4P'];
-const NETV=24,NVMSG='ともだちと ゲームのバージョンがちがいます。2人とも ページを開きなおして、さいしんにしてください。';
+const NETV=26,NVMSG='ともだちと ゲームのバージョンがちがいます。2人とも ページを開きなおして、さいしんにしてください。';
 const FXN=['dust','ring','spark','puff','puffAt','burst','trail','shards','text','bolt','net','koFx','shake','pop','ann','slash','twinkle','cmbUp','impact','slam','justFx','chaseFx','burstFx','lcFx','clankFx','footFx','wallFx','hpFx','orbFx','orbBreak'];
-const SFXN=['meteor','hit','swing','jump','land','shield','brk','fire','wind','zap','boom','ko','count','go','dodge','tech','star','ult','heal','pick','ice','slash','homerun','just','trip','taunt','cmb','grow','shrk','thud','jst','chase','lc','clank','foot','wallj','trump','orbIn','orb','orbBrk','far','splat','sd','crowd','cut','vo'];
+const SFXN=['meteor','hit','swing','jump','land','shield','brk','fire','wind','zap','boom','ko','count','go','dodge','tech','star','ult','heal','pick','ice','slash','homerun','just','trip','taunt','cmb','grow','shrk','thud','jst','chase','lc','clank','foot','wallj','trump','orbIn','orb','orbBrk','far','splat','sd','crowd','cut','vo','chg'];
 const r1=v=>Math.round(v*10)/10;
 function loadScript(src){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)})}
 function withTimeout(p,ms){return Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))])}
@@ -8739,7 +8811,7 @@ class RemoteCtl{ // ホスト側：参加者から届いた入力を、ゲーム
   recv(a){this.a=a}
   read(){
     const a=this.a,r=this.r,K=INK;if(!a)return BLANK;
-    r.x=clamp((+a[0]||0)/100,-1,1);r.y=clamp((+a[1]||0)/100,-1,1);const b=a[2]|0;r.tapJ=!!(b&32);r.assist=!!(b&64);r.ac=false;r.an=false;r.hu=true;r.fw=!!(b&65536);
+    r.x=clamp((+a[0]||0)/100,-1,1);r.y=clamp((+a[1]||0)/100,-1,1);const b=a[2]|0;r.tapJ=!!(b&32);r.assist=!!(b&64);r.ac=false;r.an=false;r.hu=true;r.fw=!!(b&65536);r.wd=!!(b&131072);r.dsh=(b&262144)?-1:(b&524288)?1:0;r.sfs=!!(b&1048576);
     if(!this.cnt)this.cnt=K.map((_,i)=>a[3+i]|0);
     for(let i=0;i<K.length;i++){
       const c=a[3+i]|0,held=!!(b&INB[i]);
@@ -8976,7 +9048,7 @@ const NET={
     G.updFx();G.updCam();this.sendInput();
   },
   sendInput(){
-    const r=readHuman(0),K=INK,prev=this.inPrev;let bits=(r.tapJ?32:0)|(r.assist?64:0)|(r.ac?16384:0)|(r.an?32768:0)|(r.fw?65536:0),changed=!prev;
+    const r=readHuman(0),K=INK,prev=this.inPrev;let bits=(r.tapJ?32:0)|(r.assist?64:0)|(r.ac?16384:0)|(r.an?32768:0)|(r.fw?65536:0)|(r.wd?131072:0)|(r.dsh<0?262144:r.dsh>0?524288:0)|(r.sfs?1048576:0),changed=!prev;
     K.forEach((k,i)=>{if(r[k]){bits|=INB[i];if(!prev||!prev[k])this.cnt[i]++}});
     const x=Math.round(r.x*100),y=Math.round(r.y*100);
     if(prev&&(prev.bits!==bits||Math.abs(prev.x-x)>20||Math.abs(prev.y-y)>20))changed=true;
@@ -9269,7 +9341,7 @@ function toast(t,sub,cls){
   const play=app.classList.contains('play');box.appendChild(d);while(box.children.length>(play?2:3))box.firstChild.remove();setTimeout(()=>d.remove(),play?2600:3400);
 }
 function daily(){ // ログインボーナスと、きょうのミッション
-  if(CLOUD.pending)return;if(PROG.nv!==24){const old=!!PROG.first;PROG.nv=24;delete PROG.run;saveProg();if(old)setTimeout(()=>toast('新ステージと ダッシュファイター','台のない まったいらなステージ「さいはて」と、ダッシュファイター6人（カガリ・テッシン・ハヤテ・イナズマ・ツボミ・ヤイバ）が 入りました',''),1200)}
+  if(CLOUD.pending)return;if(PROG.nv!==26){const old=!!PROG.first;PROG.nv=26;delete PROG.run;saveProg();if(old)setTimeout(()=>toast('スマッシュ攻撃が スマブラと同じ出し方に','スティックを はじきながら「こうげき」。押したままで ためられます。歩き・ジャンプ・待機の動きも、体に重さがある動きに 作り直しました',''),1200)}
   if(PROG.djv!==23){PROG.djv=23;PROG.dj={};PROG.djf={};saveProg()}
   if(PROG.miss&&Array.isArray(PROG.miss.list))PROG.miss.list=PROG.miss.list.map(m=>MTPL.find(x=>x.k===m.k)?m:{k:'dojo',v:1,c:50,p:0,done:false});
   const t=dstr(new Date());if(PROG.day===t&&PROG.miss&&PROG.miss.day===t)return;
@@ -9432,6 +9504,10 @@ const REW={
 
 // ---- コレクション（色ちがい・カプセル・実績） ----
 const COLL={
+  // 3Dの顔は、1コマに 10ミリ秒ぶんずつ 作って さしかえる
+  later(cv,cid,k){(this.q||(this.q=[])).push([cv,cid,k]);if(this.qr)return;this.qr=true;
+    const step=()=>{const t0=performance.now();while(this.q.length&&performance.now()-t0<10){const[c,id,sk]=this.q.shift();if(!c.isConnected)continue;try{portrait(c.getContext('2d'),id,96,sk)}catch(e){}}
+      if(this.q.length&&UI.screen==='coll')requestAnimationFrame(step);else{this.qr=false;this.q=[]}};requestAnimationFrame(step)},
   from:'title',
   open(){this.from=UI.screen==='menu'?'menu':UI.screen==='setup'?'setup':'title';SFX.ui();show('coll');this.render();CAP.draw()},
   render(){
@@ -9442,7 +9518,7 @@ const COLL={
         const own=!k||!!SKINS[cid][k].free||!!PROG.own[cid+':'+k],btn=document.createElement('button'),sk=SKINS[cid][k];
         btn.className='sk'+(own?'':' lock')+(mySkin(cid)===k?' sel':'');btn.setAttribute('aria-label',CHARS[cid].name+'：'+(own?sk.n:'まだ持っていない色（'+'★'.repeat(sk.st)+'）'));
         const cv=document.createElement('canvas');cv.width=cv.height=96;btn.appendChild(cv);
-        if(own)portrait(cv.getContext('2d'),cid,96,k);
+        if(own){const need=USE3D&&!!PORT&&PORT[k?cid+':'+k:cid]===undefined;portrait(cv.getContext('2d'),cid,96,k,need);if(need)COLL.later(cv,cid,k)}
         if(sk.st){const s=document.createElement('i');s.className='st';s.textContent='★'.repeat(sk.st);btn.appendChild(s)}
         btn.onclick=()=>{if(!own){SFX.ui();$('capMsg').textContent='カプセルで手に入る色です（'+'★'.repeat(sk.st)+'）';return}PROG.eq[cid]=k;saveProg();SFX.pick();this.render();drawGrids();NET.changed()};
         row.appendChild(btn);
@@ -9785,7 +9861,7 @@ function boot(d){
   seg('optFun',FUN,'fun');seg('optFun2',FUN,'fun');seg('optTeam2',[[0,'なし'],[1,'2対2（4人のとき）']],'nteam');seg('optCrs',[[1,'1 かんたん'],[2,'2 ふつう'],[3,'3 むずかしい']],'crs');seg('optCo',[[0,'CPUとくむ'],[1,'2Pとくむ']],'co');
   seg('optStock',STK,'stock');seg('optStage',STG,'stage');seg('optRule',RUL,'rule');seg('optItems',ONF,'items');seg('optUlt',ONF,'ult');
   seg('optQ',[['auto','自動'],['high','きれい'],['low','かるい']],'q');seg('optDn',[[0,'なし'],[1,'出す']],'dn');seg('optTxt',[[0,'すくなめ'],[1,'おおい']],'txt');
-  seg('optBgm',ONF,'bgm');seg('optVoc',ONF,'voc');seg('optVcv',ONF,'vcv');seg('optDof',ONF,'dof');seg('optAssist',ONF,'assist');seg('optTapj',ONF,'tapj');seg('optVib',ONF,'vib');for(const q of['','2']){seg('optAc'+q,ONF,'ac');seg('optFlick'+q,ONF,'flick');seg('optSens'+q,[['l','ゆるめ'],['m','ふつう'],['h','びんかん']],'sens')}seg('optCam',[['f','とおい'],['m','ふつう'],['n','ちかい']],'camz');
+  seg('optBgm',ONF,'bgm');seg('optVoc',ONF,'voc');seg('optVcv',ONF,'vcv');seg('optDof',ONF,'dof');seg('optAssist',ONF,'assist');seg('optTapj',ONF,'tapj');seg('optWd',[[1,'はじいて走る'],[0,'たおすと走る']],'wdash');seg('optSfs',ONF,'sfs');seg('optVib',ONF,'vib');for(const q of['','2']){seg('optAc'+q,ONF,'ac');seg('optFlick'+q,ONF,'flick');seg('optSens'+q,[['l','ゆるめ'],['m','ふつう'],['h','びんかん']],'sens')}seg('optCam',[['f','とおい'],['m','ふつう'],['n','ちかい']],'camz');
   seg('optBsz',[['s','小'],['m','中'],['l','大']],'bsz');seg('optHand',[['r','ふつう'],['l','左右反対'],['c','じぶんで']],'hand');seg('optHand2',[['r','ふつう'],['l','左右反対'],['c','じぶんで']],'hand');seg('optBsz2',[['s','小'],['m','中'],['l','大']],'bsz');seg('optTapj2',ONF,'tapj');
   seg('optRing',[[0,'なし'],[1,'れんしゅうだけ'],[2,'いつも']],'ring');NAV.init();
   if(!CAN_VIB)$('optVib').parentElement.classList.add('hide');
